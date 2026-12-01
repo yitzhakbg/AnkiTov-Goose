@@ -156,6 +156,8 @@ The bundle carries `~/.config/goose` (incl. `secrets.yaml` + `custom_providers/`
 |---|---|---|
 | `OPENCODE_GO_API_KEY` | buzz-hive lanes (`launch-agent.sh`, default route) | opencode.ai Console → API keys |
 | `OpenRouter_API_Key` | buzz-hive fallback route (`HIVE_LLM=openrouter`) | openrouter.ai → Keys |
+| `DEEPSEEK_API_KEY` | shell env / misc tools | platform.deepseek.com → API keys |
+| `OPENAI_API_KEY` | shell env (zsh only) / misc tools | platform.openai.com → API keys |
 | `ANTHROPIC_API_KEY`, `Gemini_API_Key`, `Tavily_API_Key`, `Cloudflare_AnkiTov_Dual_Entity_Token`, `Hetzner_API_Key`, `TAILSCALE_ACCESS_TOKEN`, `UB3090_TAILSCALE_AUTH_KEY` | misc. scripts | the respective consoles |
 
 ```bash
@@ -170,8 +172,9 @@ the interactive `custom_opencode_go` providers). NO plaintext keys (since 2026-1
 rc lines AND the Keychain items are needed. goose ignores `secrets.yaml` while keyring storage
 is enabled (the default) — provider env vars take precedence; the legacy plaintext entries in
 `secrets.yaml` (CUSTOM_GLM_API_KEY etc.) are unused by goose and kept only as references.
-(`DEEPSEEK_API_KEY` and `OPENAI_API_KEY` still sit in plaintext in the rc files as of
-2026-12-01.)
+All four provider keys above also resolve through the rc exports (verified end-to-end
+against each provider on 2026-12-01). `OPENAI_API_KEY` is exported only in `~/.zshenv`
+(zsh sessions), matching its pre-2026-12-01 scope.
 
 **OpenCode Go** (subscription, $10/mo; Console org setting **Privacy → Regions = Global** is
 required — DeepSeek models are refused otherwise):
