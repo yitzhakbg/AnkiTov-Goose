@@ -176,15 +176,24 @@ is enabled (the default) — provider env vars take precedence; the legacy plain
 **OpenCode Go** (subscription, $10/mo; Console org setting **Privacy → Regions = Global** is
 required — DeepSeek models are refused otherwise):
 - Interactive goose provider: `~/.config/goose/custom_providers/custom_opencode_go.json`
-  (`https://opencode.ai/inference/go/openai/v1`, key env `OPENCODE_GO_API_KEY`).
+  (`https://opencode.ai/inference/go/openai/v1`, key env `OPENCODE_GO_API_KEY`). Models in the
+  menu: glm-5.3, kimi-k3.1-pro, deepseek-v4.1-flash, glm-5.3-flash, hy4-flash, mimo-v2.6-flash.
+- **Goose desktop app** (launched from the Dock) does NOT see rc env vars: it reads keys only from
+  goose's Keychain item (service `goose`, account `secrets`, a JSON object of NAME→value).
+  `OPENCODE_GO_API_KEY` was added there 2026-12-01 so OpenCode Go shows in the app's model menu.
+  Re-add after a restore via `goose configure` → custom provider, or merge into that JSON item;
+  then quit + reopen Goose.app.
 - opencode CLI: `opencode auth login` → OpenCode; models `opencode-go/<id>`.
 - Model list / usage: `https://opencode.ai/inference/go/v1/models`, `…/v1/usage` (Bearer key).
 
 **buzz-hive lanes** (`buzz-hive/scripts/launch-agent.sh`, git-tracked — no manual config):
 - Default route = OpenCode Go via bili (`http://127.0.0.1:8790/bili/https://opencode.ai/inference/go/openai/v1`);
-  all 8 lanes on `deepseek-v4.1-flash` (owner decision 2026-12-01; GLM lanes moved off `glm-5.3-flash`).
+  lanes on `deepseek-v4.1-flash` (owner decision 2026-12-01; GLM lanes moved off `glm-5.3-flash`),
+  strategist pinned to `glm-5.3` (`OCGO_MODEL_PIN`).
 - Each launch regenerates `custom_providers/custom_ocgo_hive_<lane>.json` (own User-Agent +
-  per-lane `x-opencode-session` header) — do not restore or edit those by hand.
+  per-lane `x-opencode-session` header) — do not restore or edit those by hand. They read
+  `OCGO_HIVE_API_KEY`, which the script exports from the Keychain and which is deliberately NOT in
+  goose's keyring, so the desktop app hides these 8 providers from its model menu.
 - Fallback to OpenRouter: `echo openrouter > buzz-hive/.run/hive-llm`; model override:
   `echo opencode-go:<model> > buzz-hive/.run/hive-llm`; then restart lanes (kill the lane's
   `buzz-acp` + `goose acp`, run `scripts/hive-up.sh`).
