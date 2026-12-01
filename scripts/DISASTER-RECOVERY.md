@@ -108,6 +108,7 @@ sqlite3 ~/.local/share/goose/sessions/sessions.db "PRAGMA quick_check; SELECT CO
 - Rebuild by design (not in bundle): `AnkiTov/.goose/venvs`, `~/.bun` packages, scratch/offload.
 - gbrain: run §6b (Postgres brain) FIRST, then verify `gbrain status` shows all sources OK and `gbrain doctor` passes. The gbrain HTTP LaunchAgent (`user.ybg.gbrain-serve`) is **disabled on purpose** — the brain is Postgres-backed and concurrent stdio clients are safe; do NOT recreate it.
 - Mutagen: `bash $B/mutagen-restore.sh` (edit paths first). NEVER mutagen-sync the live sessions dir.
+- **Keychain + shell env keys are NOT in the bundle** → do §6c before starting buzz-hive or opencode.
 - End-to-end: `env-deploy.sh doctor` → expect ALL CRITICAL CHECKS PASS.
 
 ## 6b. gbrain brain (Postgres-backed) — restore
@@ -144,6 +145,46 @@ Notes:
   the same memory, migrated.
 - Concurrent gbrain clients (goose + Buzz agents) are safe: Postgres handles concurrency;
   there is no single-writer lock anymore.
+
+## 6c. LLM routing + keys that are NOT in the bundle (updated 2026-12-01)
+
+The bundle carries `~/.config/goose` (incl. `secrets.yaml` + `custom_providers/`) and
+`~/.config/opencode`, but **not** the macOS Keychain or shell rc files. Re-create these by hand
+(values from each provider's console; never paste them into this public file):
+
+| Keychain service (`-a $USER`) | Used by | Re-issue at |
+|---|---|---|
+| `OPENCODE_GO_API_KEY` | buzz-hive lanes (`launch-agent.sh`, default route) | opencode.ai Console → API keys |
+| `OpenRouter_API_Key` | buzz-hive fallback route (`HIVE_LLM=openrouter`) | openrouter.ai → Keys |
+| `ANTHROPIC_API_KEY`, `Gemini_API_Key`, `Tavily_API_Key`, `Cloudflare_AnkiTov_Dual_Entity_Token`, `Hetzner_API_Key`, `TAILSCALE_ACCESS_TOKEN`, `UB3090_TAILSCALE_AUTH_KEY` | misc. scripts | the respective consoles |
+
+```bash
+security add-generic-password -a "$USER" -s OPENCODE_GO_API_KEY -w   # prompts for the value
+security add-generic-password -a "$USER" -s OpenRouter_API_Key -w
+```
+
+Shell env (`~/.zshenv`, `~/.zshrc`, `~/.bashrc`): `export OPENROUTER_API_KEY=…` must exist —
+`~/.config/opencode/opencode.jsonc` reads it via `{env:OPENROUTER_API_KEY}` (no key in the file
+since 2026-12-01). For interactive goose on Go, also add `OPENCODE_GO_API_KEY` to goose
+(`goose configure`, lands in `secrets.yaml`).
+
+**OpenCode Go** (subscription, $10/mo; Console org setting **Privacy → Regions = Global** is
+required — DeepSeek models are refused otherwise):
+- Interactive goose provider: `~/.config/goose/custom_providers/custom_opencode_go.json`
+  (`https://opencode.ai/inference/go/openai/v1`, key env `OPENCODE_GO_API_KEY`).
+- opencode CLI: `opencode auth login` → OpenCode; models `opencode-go/<id>`.
+- Model list / usage: `https://opencode.ai/inference/go/v1/models`, `…/v1/usage` (Bearer key).
+
+**buzz-hive lanes** (`buzz-hive/scripts/launch-agent.sh`, git-tracked — no manual config):
+- Default route = OpenCode Go via bili (`http://127.0.0.1:8790/bili/https://opencode.ai/inference/go/openai/v1`);
+  all 8 lanes on `deepseek-v4.1-flash` (owner decision 2026-12-01; GLM lanes moved off `glm-5.3-flash`).
+- Each launch regenerates `custom_providers/custom_ocgo_hive_<lane>.json` (own User-Agent +
+  per-lane `x-opencode-session` header) — do not restore or edit those by hand.
+- Fallback to OpenRouter: `echo openrouter > buzz-hive/.run/hive-llm`; model override:
+  `echo opencode-go:<model> > buzz-hive/.run/hive-llm`; then restart lanes (kill the lane's
+  `buzz-acp` + `goose acp`, run `scripts/hive-up.sh`).
+- Requires bili listening on :8790 (launchd) — check `curl -s 127.0.0.1:8790` before starting lanes.
+- Verify: `grep 'LLM route' buzz-hive/.run/logs/<lane>.log` → `opencode-go/deepseek-v4.1-flash`.
 
 ## 7. If GitHub is also unreachable
 

@@ -48,10 +48,13 @@ ankitov-goose/
 │   ├── global-config.yaml         ~/.config/goose/config.yaml
 │   ├── project-config.yaml        AnkiTov project config (goose_config.yaml)
 │   └── context-mode-routing.md    Sandbox-first routing rules (GOOSE_MOIM_MESSAGE_FILE)
-├── custom_providers/              Custom LLM provider definitions (per-model context_limit)
+├── custom_providers/              Custom LLM provider definitions — GITIGNORED (machine-specific);
+│   │                              restored from the env-deploy bundle, see scripts/DISASTER-RECOVERY.md §6c
+│   ├── custom_opencode_go.json    OpenCode Go subscription, direct (interactive goose; key env OPENCODE_GO_API_KEY)
+│   ├── custom_ocgo_hive_<lane>.json  GENERATED per launch by buzz-hive launch-agent.sh (Go via bili; hive default since 2026-12-01)
 │   ├── custom_glm.json            GLM & Gemini 3.8 Flash via local Headroom proxy (:8787)
-│   ├── custom_glm_bili.json       GLM via billion-context (bili :8790) -> OpenRouter (Hive lanes)
-│   ├── custom_gemini_bili.json    Gemini 3.8 Flash via bili (:8790) -> OpenRouter (@Strategist)
+│   ├── custom_glm_bili.json       OpenRouter via billion-context (bili :8790) — hive fallback route
+│   ├── custom_gemini_bili.json    Gemini 3.8 Flash via bili (:8790) -> OpenRouter (retired from @Strategist 2026-11-23)
 │   ├── custom_qwen_ub3090.json    Qwen3.8-27B on ub3090 vLLM (:18020)
 │   ├── custom_inclusionai.json    InclusionAI Ling via Headroom proxy
 │   ├── custom_stealth.json        Stealth via Headroom proxy
