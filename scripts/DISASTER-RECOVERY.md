@@ -163,10 +163,12 @@ security add-generic-password -a "$USER" -s OPENCODE_GO_API_KEY -w   # prompts f
 security add-generic-password -a "$USER" -s OpenRouter_API_Key -w
 ```
 
-Shell env (`~/.zshenv`, `~/.zshrc`, `~/.bashrc`): `export OPENROUTER_API_KEY=…` must exist —
-`~/.config/opencode/opencode.jsonc` reads it via `{env:OPENROUTER_API_KEY}` (no key in the file
-since 2026-12-01). For interactive goose on Go, also add `OPENCODE_GO_API_KEY` to goose
-(`goose configure`, lands in `secrets.yaml`).
+Shell env (`~/.zshenv`, `~/.zshrc`, `~/.bashrc`): each carries
+`export OPENROUTER_API_KEY="$(security find-generic-password -a "${USER:-$(id -un)}" -s OpenRouter_API_Key -w)"`
+— NO plaintext key (since 2026-12-01), so both the rc line AND the Keychain item are needed.
+`~/.config/opencode/opencode.jsonc` reads the resolved env via `{env:OPENROUTER_API_KEY}`.
+For interactive goose on Go, also add `OPENCODE_GO_API_KEY` to goose (`goose configure`,
+lands in `secrets.yaml`).
 
 **OpenCode Go** (subscription, $10/mo; Console org setting **Privacy → Regions = Global** is
 required — DeepSeek models are refused otherwise):
@@ -184,7 +186,9 @@ required — DeepSeek models are refused otherwise):
   `echo opencode-go:<model> > buzz-hive/.run/hive-llm`; then restart lanes (kill the lane's
   `buzz-acp` + `goose acp`, run `scripts/hive-up.sh`).
 - Requires bili listening on :8790 (launchd) — check `curl -s 127.0.0.1:8790` before starting lanes.
-- Verify: `grep 'LLM route' buzz-hive/.run/logs/<lane>.log` → `opencode-go/deepseek-v4.1-flash`.
+- Verify: `grep 'LLM route' buzz-hive/.run/logs/<lane>.log` → `opencode-go/deepseek-v4.1-flash`
+  (strategist: `opencode-go/glm-5.3` — higher thinking tier via `OCGO_MODEL_PIN`
+  in launch-agent.sh, owner decision 2026-12-01).
 
 ## 7. If GitHub is also unreachable
 
