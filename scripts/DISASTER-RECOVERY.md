@@ -163,12 +163,15 @@ security add-generic-password -a "$USER" -s OPENCODE_GO_API_KEY -w   # prompts f
 security add-generic-password -a "$USER" -s OpenRouter_API_Key -w
 ```
 
-Shell env (`~/.zshenv`, `~/.zshrc`, `~/.bashrc`): each carries
-`export OPENROUTER_API_KEY="$(security find-generic-password -a "${USER:-$(id -un)}" -s OpenRouter_API_Key -w)"`
-— NO plaintext key (since 2026-12-01), so both the rc line AND the Keychain item are needed.
-`~/.config/opencode/opencode.jsonc` reads the resolved env via `{env:OPENROUTER_API_KEY}`.
-For interactive goose on Go, also add `OPENCODE_GO_API_KEY` to goose (`goose configure`,
-lands in `secrets.yaml`).
+Shell env (`~/.zshenv`, `~/.zshrc`, `~/.bashrc`): each carries TWO Keychain-backed exports —
+`OPENROUTER_API_KEY` (item `OpenRouter_API_Key`; `~/.config/opencode/opencode.jsonc` reads it
+via `{env:OPENROUTER_API_KEY}`) and `OPENCODE_GO_API_KEY` (item `OPENCODE_GO_API_KEY`, used by
+the interactive `custom_opencode_go` providers). NO plaintext keys (since 2026-12-01): both the
+rc lines AND the Keychain items are needed. goose ignores `secrets.yaml` while keyring storage
+is enabled (the default) — provider env vars take precedence; the legacy plaintext entries in
+`secrets.yaml` (CUSTOM_GLM_API_KEY etc.) are unused by goose and kept only as references.
+(`DEEPSEEK_API_KEY` and `OPENAI_API_KEY` still sit in plaintext in the rc files as of
+2026-12-01.)
 
 **OpenCode Go** (subscription, $10/mo; Console org setting **Privacy → Regions = Global** is
 required — DeepSeek models are refused otherwise):
