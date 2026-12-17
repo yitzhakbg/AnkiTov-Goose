@@ -83,6 +83,7 @@ ankitov-goose/
 │   └── *.yaml                     mattpocock-skills-check, context-mode-ctx-stats, xerj-gain-check, etc.
 ├── docs/
 │   ├── skills-and-workflow-2026-10.md  Canonical guide to Oct 2026 skills, verify-loop & stack
+│   ├── workflow-2026-12.md        Dec 2026 additions — Antigravity & voice, CUA Driver, NotebookLM ad-hoc, Decisions grading, spend report
 │   ├── rdpi-workflow.md           Research -> Design (Grill) -> Plan -> Implement (verify-loop)
 │   ├── gotchas.md                 Accumulated AI & ops failure points
 │   └── GOOSE-SYNC.md              Cross-machine session sync guide
