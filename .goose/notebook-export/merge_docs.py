@@ -9,15 +9,15 @@ the lists below are directory-walk based so they track the repo automatically.
 
 Contract (consumed by ~/bin/ankitov-notebook-export.sh):
   - runs with NO arguments, from any cwd
-  - writes 00-overview.md .. 05-code-core.md + MANIFEST.json into this dir
+  - writes 00-overview.md .. 07-live-state-and-hive.md + MANIFEST.json into this dir
   - every section is headed "# FILE: <repo path>" so the notebook can cite paths
   - MANIFEST.json records per-output sha256; changed outputs log a DIFF line to
     STDERR (the wrapper sends stderr to the launchd log, stdout to /dev/null)
-  - the wrapper pushes only the 6 .md files (MANIFEST stays local-only) and
+  - the wrapper pushes only the 7 .md files (MANIFEST stays local-only) and
     gates the push on the concatenated sha256 of the 6 outputs
 
-Exclusions (by design): specs/outreach/ (campaign material, never synced),
-buzz-hive/ (separate project), target/, node_modules/, binaries.
+Exclusions (by design): buzz-hive/ (separate project), target/, node_modules/,
+binaries. specs/outreach/ is now included (06-outreach.md, added 2026-10-22).
 """
 
 import hashlib
@@ -78,6 +78,45 @@ def launch_marketing():
             + walk("specs/marketing", suffixes=DOC_SUFFIXES))
 
 
+def outreach():
+    """specs/outreach/ — all platform-specific content specs (blog, discord,
+    facebook, linkedin-newsletter, x-twitter, youtube) + channel map +
+    dual-identity content strategy. Previously excluded as 'campaign material';
+    re-included 2026-10-22 so the notebook has outreach context for video
+    production, site generation, and platform-specific content planning."""
+    return walk("specs/outreach", suffixes=DOC_SUFFIXES)
+
+
+def live_state():
+    """07-live-state-and-hive.md (added 2026-10-27, owner-approved): the live
+    Goose/hive state the notebook previously could NOT see. Contains:
+    - .goose/briefs/latest.md  — active fronts, pending owner decisions, gotchas
+    - buzz-hive/specs/**       — hive tasks.md, strategy docs, plans (incl.
+                                 notebooklm-integration-and-deck-business.md and
+                                 2026-10-26-anki-for-students-strategy.md)
+    - content/seed/manifest.json + content/seed/sources/*.csv — the seed-deck
+      glossary/term data (CSV was invisible to DOC_SUFFIXES outputs before)
+    - video pipeline transcripts/architecture notes (workspace/, .goose/memory/)
+    This makes the Core notebook a 100% mirror of what Goose sees."""
+    files = []
+    if (ROOT / ".goose/briefs/latest.md").is_file():
+        files.append(".goose/briefs/latest.md")
+    files += walk("buzz-hive/specs", suffixes=DOC_SUFFIXES)
+    if (ROOT / "content/seed/manifest.json").is_file():
+        files.append("content/seed/manifest.json")
+    files += walk("content/seed/sources", suffixes={".csv"})
+    files += [p for p in walk("workspace", suffixes=DOC_SUFFIXES)
+              if "video" in p.lower() or "pipeline" in p.lower()]
+    if (ROOT / ".goose/memory/ankitov-video-pipeline.txt").is_file():
+        files.append(".goose/memory/ankitov-video-pipeline.txt")
+    seen, out = set(), []
+    for f in files:
+        if f not in seen and (ROOT / f).is_file():
+            seen.add(f)
+            out.append(f)
+    return out
+
+
 def code_core():
     """Live backend code snapshot (T-161 / 2026-10-18 pivot: code as a 6th
     Drive-synced md file instead of a static Import Code unit)."""
@@ -110,6 +149,8 @@ OUTPUTS = [
     ("03-docs.md", docs_all),
     ("04-launch-marketing.md", launch_marketing),
     ("05-code-core.md", code_core),
+    ("06-outreach.md", outreach),
+    ("07-live-state-and-hive.md", live_state),
 ]
 
 
@@ -161,7 +202,7 @@ def main():
 
     manifest_path.write_text(json.dumps(new_manifest, indent=2) + "\n", encoding="utf-8")
     total = sum(v["bytes"] for v in new_manifest["outputs"].values())
-    print(f"merge_docs: 6 outputs, {total} bytes total", file=sys.stderr)
+    print(f"merge_docs: {len(new_manifest['outputs'])} outputs, {total} bytes total", file=sys.stderr)
     return 0
 
 
