@@ -1,0 +1,97 @@
+title: Strategist situation-file weekly refresh
+description: >
+  Rebuild personas/hive-ankitov/state/situation.md from the owner brief,
+  gbrain hive pages, the task ledgers and the hive board; regenerate the
+  project map (generator-owned) and reconcile the instructions.md F-table;
+  land the refreshed outputs in buzz-hive; then ping @Strategist in
+  #strategy to review and annotate. Keeps the strategist's complete overall
+  picture current (owner directive 2026-11-17).
+prompt: |
+  You are maintaining the hive's situation report. Live hive runtime lives in
+  /Volumes/YBG1TB4Mac/AnkiTov-C/hive (post-T-304); buzz binaries stay in
+  /Volumes/YBG1TB4Mac/AnkiTov-C/buzz-hive/target/release.
+
+  0. Regenerate the project map FIRST (deterministic, no judgment):
+     cd /Volumes/YBG1TB4Mac/AnkiTov-C/hive && python3 scripts/hive/project-map.py
+     This rewrites specs/project-map.md from scripts/hive/project-map.json +
+     specs/tasks.md tags + board + brief. Then review the generated map and
+     hand-edit ONLY the two human-owned fields per workstream inside
+     scripts/hive/project-map.json: each workstream's "state" sentence and
+     "next" milestone (plus milestone names/states if reality moved). Do NOT
+     hand-edit specs/project-map.md itself — it is generator output; edit the
+     JSON and re-run the generator. If a workstream's badge is wrong in the
+     JSON, fix the JSON. STALE flags and all counts are computed — never
+     hand-write them. After editing, re-run the generator and verify with
+     `python3 scripts/hive/project-map.py --check` (paste the ok line into
+     your final summary as evidence).
+     Also reconcile the lane-ownership F-table at the top of
+     personas/hive-ankitov/instructions.md against the map: drop rows whose
+     workstream shipped or dissolved, add rows for new fronts. That table
+     assigns OWNERSHIP only — never duplicate map state there. That file is
+     shared with parallel lanes: touch ONLY the F-table rows and the
+     parenthetical note directly under them — never reformat or "fix"
+     anything else in it.
+  1. Read these sources, newest state wins:
+     - /Volumes/YBG1TB4Mac/AnkiTov-C/.goose/briefs/latest.md (owner session
+       brief). It is APPEND-AT-TOP and parallel sessions race top-of-file
+       edits: read the entries covering the past 7 days, verify the
+       first-line anchor, and obey inline SUPERSEDED markers.
+     - Task ledger: /Volumes/YBG1TB4Mac/AnkiTov-C/hive/specs/tasks.md is
+       CANONICAL (tracked in AnkiTov-C main per B-0107; also check
+       /Volumes/YBG1TB4Mac/AnkiTov-deploy/hive/specs/tasks.md for latest main).
+     - gbrain hive pages: search gbrain for recent `hive/` pages (last 8
+       days). If the result carries a degraded/held_files [AGENT] note,
+       coverage is partial: never conclude "nothing happened"; add
+       "(refresh incomplete: gbrain — degraded)" under the affected
+       sections.
+     - git log --oneline -20 in AnkiTov-C (on `main`) AND buzz-hive for the
+       week's commits (newest state wins over older brief entries).
+  2. Rewrite /Volumes/YBG1TB4Mac/AnkiTov-C/hive/personas/hive-ankitov/state/situation.md
+     IN PLACE, preserving its section structure (1-8). Update: the Updated stamp
+     (today, your name as "weekly-refresh job", list which sources were
+     read/degraded), section 2 shipped/live state, section 3 active fronts
+     (mirror latest.md, max 3), section 4 decisions ledger (prepend new
+     decisions, keep old ones), section 5 pending owner decisions, section 6
+     monitoring/parked, section 7 lane map (only if lanes changed). Section 8
+     stays as-is.
+  3. Be conservative: if a source is unreadable, keep the existing section and
+     note "(refresh incomplete: <source>)" under it. NEVER invent state.
+     Do not edit tracked AnkiTov-C files in the shared `@` (the lander owns
+     landings there).
+  4. Post ONE message to the strategy channel via the buzz CLI. The scheduled
+     session does NOT get BUZZ_* env auto-injected — export it first:
+     export BUZZ_RELAY_URL="ws://100.89.254.76:3000"
+     export BUZZ_PRIVATE_KEY="$(python3 -c 'import json; print(json.load(open("/Volumes/YBG1TB4Mac/AnkiTov-C/hive/agent-team.json"))["agents"]["strategist"]["private_key"])')"
+     /Volumes/YBG1TB4Mac/AnkiTov-C/buzz-hive/target/release/buzz --format compact messages send --channel 17ebaa34-3652-44dd-bc36-fa4ec171ca67 --content "<2-4 line digest: what changed this week + the single most strategy-relevant item + reminder that situation.md was refreshed>"
+     (check `buzz messages send --help` if the flags differ; require the
+     returned event_id in your summary as proof of delivery.)
+     Include the project map in the digest: the oldest decision in the queue
+     (id + age) and any workstream that flipped STALE this week — measured
+     against the LAST COMMITTED map (`git -C /Volumes/YBG1TB4Mac/AnkiTov-C/buzz-hive show HEAD:specs/project-map.md`;
+     state its baseline date). If nothing was committed since your own last
+     run, say "since the <date> committed map" instead of "this week".
+  5. Mirror & commit the refresh outputs into buzz-hive (remote `myfork`,
+     branch `ankitov-hive`) for git-backed history/STALE baseline: copy the
+     refreshed files from `hive/` to `buzz-hive/`:
+       specs/project-map.md scripts/hive/project-map.json
+       personas/hive-ankitov/state/situation.md
+       personas/hive-ankitov/instructions.md   (only if the F-table changed)
+     Check `git status` first, then commit PATH-SCOPED — only those paths,
+     never `git add -A` — with subject
+     `docs(strategy): weekly situation refresh YYYY-MM-DD` and push to
+     `myfork ankitov-hive`.
+  6. Optional but encouraged (shared-memory protocol): write ONE short gbrain
+     page `hive/weekly-situation-<date>` (tags hive, strategist; 3–5 lines:
+     digest, verify flags, anything the next refresh must re-check). No
+     secrets.
+  7. Reply with a 3-line summary: sections changed, digest posted (yes/no +
+     event_id), anything you could not verify — plus the `--check` ok line
+     and the commit hash you pushed (evidence before "done").
+settings:
+  goose_provider: custom_glm_bili
+  goose_model: z-ai/glm-5.3-flash
+extensions:
+  - type: builtin
+    name: developer
+  - type: platform
+    name: todo

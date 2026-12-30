@@ -1,0 +1,39 @@
+title: LearnHarness integration — monthly reminder
+description: >
+  Monthly reminder to re-evaluate the LearnHarness integration item (T-246):
+  whether/how to integrate LearnHarness (amosblomqvist/learnharness) with AnkiTov.
+  First fire 2026-01-27 (two months after filing 2026-11-27), then monthly.
+  January-only cron until the first fire, then re-armed to monthly.
+prompt: |
+  Remind the owner about the LearnHarness integration item (T-246 in
+  hive/specs/tasks.md). This is a mechanical reminder — no judgment
+  needed beyond anomaly detection.
+
+  1. Check the current date. If today is before 2026-01-27, do nothing and
+     report "not yet — first fire is 2026-01-27".
+  2. If today is 2026-01-27 (first fire):
+     a. Report the reminder (see step 3).
+     b. Re-arm the monthly schedule: run
+        `goose schedule add --schedule-id learnharness-integration-monthly --cron '0 9 27 1-12 *' --recipe-source ~/.local/share/goose/scheduled_recipes/learnharness-integration-monthly.yaml`
+        to switch from January-only to monthly. If the command errors (e.g.
+        duplicate ID), report the error and stop — the owner can re-arm manually.
+  3. Otherwise (after 2026-01-27): report the reminder.
+  4. The reminder:
+     - T-246 status: read the T-246 entry in hive/specs/tasks.md (or
+       /Volumes/YBG1TB4Mac/AnkiTov-deploy/hive/specs/tasks.md) and
+       report whether it is still open or has been closed/superseded.
+     - Surface 2 design note: read specs/plans/2026-11-27-learnharness-graph-to-cardforge.md
+       and report its status (still DRAFT, or owner-ruled).
+     - Any owner ruling on which surface(s) to pursue — if none, surface the
+       open question: which surface(s) to pursue (1. read-only ingestion,
+       2. graph→CardForge, 3. plugin, 4. teaching-as-a-service)?
+  5. Do NOT start any implementation work — this is a reminder, not a build.
+     If the owner wants to act, they will say so.
+settings:
+  goose_provider: custom_glm_bili
+  goose_model: z-ai/glm-5.3-flash
+extensions:
+  - type: builtin
+    name: developer
+  - type: platform
+    name: todo

@@ -1,0 +1,43 @@
+version: 1.0.0
+title: Visualize — examine opening a new AnkiTov front (one-shot, Jan 9 2027)
+description: Parked-item trigger — examine whether to open a new AnkiTov front using the Visualize visual-explainer skill.
+instructions: |
+  This is the ONE-SHOT EXAMINATION of the PARKED item "Visualize → new AnkiTov front?" that the owner
+  parked on 2026-12-09 with a one-month trigger. Your job is to produce a decision-ready examination,
+  NOT to open the front or build anything.
+
+  Context you must carry:
+  - Visualize (MIT, https://github.com/Aaryan1524/Visualize) is an Agent Skill installed at
+    ~/.agents/skills/visualize (goose; symlinked into ~/.claude/skills/visualize), smoke-tested
+    2026-12-09 (LRU lesson built + Chrome gate PASSED with CHROME_PATH=/Applications/Helium.app/
+    Contents/MacOS/Helium — Thorium failed headless, no Chrome on this Mac).
+  - It makes interactive voice-guided standalone-HTML explainers: Engine A = 3D matte-clay CAD for
+    physical machines; Engine C = Braun/Rams tactile instruments for algorithms/protocols/ML.
+    Each lesson = heavy multi-step run (simModel + tests + Chrome QA + 2 fresh-context verifier
+    subagents + Kokoro voiceover), desktop-first (1280x800+).
+
+  Do these three things, then stop and present the decision:
+  1. SURVEY uses for AnkiTov: (a) owner self-education (no front, personal tool); (b) marketing/pedagogy
+     content — e.g. visual explainers of spaced repetition/FSRS/SRS concepts for ankitov.org community
+     hub or future YouTube shorts; (c) anything else you find. Read the current fronts in
+     /Volumes/YBG1TB4Mac/AnkiTov-C/.goose/briefs/latest.md first and check the AnkiTov product law that
+     student PRACTICE is real Anki via Selkies — Visualize explainers are NOT practice surfaces.
+  2. ASSESS cost: each lesson is an expensive multi-step agent run; estimate effort per lesson and what
+     a minimal pilot (2-3 lessons) would look like.
+  3. RECOMMEND with options: A) no front — keep as personal explainer tool; B) open a PARKED-designated
+     front for community/pedagogy content with a small pilot first; C) defer again with a new trigger.
+     Give YOUR recommendation with reasoning, but the decision is the owner's (Focus Protocol: new
+     fronts are an owner call, max 3 active fronts).
+
+  End by: presenting the recommendation to the owner in chat, and updating the PARKED entry in
+  .goose/briefs/latest.md to point at this examination result. Do not create tasks, do not post to hive
+  channels, do not modify specs/.
+settings:
+  goose_provider: custom_glm
+  goose_model: z-ai/glm-5.3-flash
+  max_turns: 20
+extensions:
+  - type: builtin
+    name: developer
+  - type: platform
+    name: todo

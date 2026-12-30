@@ -1,0 +1,65 @@
+{
+  "name": "custom_google_direct",
+  "engine": "openai",
+  "display_name": "Google (AI Studio)",
+  "description": "Google Gemini API via local headroom proxy :8789 (OpenAI-compat upstream = generativelanguage.googleapis.com). GEMINI_API_KEY from AI Studio (keychain Gemini_API_Key); billed to your Google AI Pro credits ($90 promo + $20 prepay, credits-first).",
+  "api_key_env": "GEMINI_API_KEY",
+  "base_url": "http://localhost:8789",
+  "models": [
+    {
+      "name": "gemini-4-carbon",
+      "context_limit": 131072,
+      "input_token_cost": null,
+      "output_token_cost": null,
+      "currency": null,
+      "supports_cache_control": null,
+      "reasoning": true,
+      "vision_capable": true
+    },
+    {
+      "name": "gemma-4-31b-it",
+      "context_limit": 131072,
+      "input_token_cost": null,
+      "output_token_cost": null,
+      "currency": null,
+      "supports_cache_control": null,
+      "reasoning": false,
+      "vision_capable": true
+    },
+    {
+      "name": "gemini-4-hydrogen",
+      "context_limit": 131072,
+      "input_token_cost": null,
+      "output_token_cost": null,
+      "currency": null,
+      "supports_cache_control": null,
+      "reasoning": true,
+      "vision_capable": true
+    },
+    {
+      "name": "gemini-4-neon",
+      "context_limit": 131072,
+      "input_token_cost": null,
+      "output_token_cost": null,
+      "currency": null,
+      "supports_cache_control": null,
+      "reasoning": true,
+      "vision_capable": true
+    }
+  ],
+  "headers": null,
+  "timeout_seconds": null,
+  "supports_streaming": true,
+  "requires_auth": true,
+  "catalog_provider_id": null,
+  "base_path": null,
+  "env_vars": null,
+  "dynamic_models": null,
+  "skip_canonical_filtering": false,
+  "model_doc_link": null,
+  "setup_steps": [],
+  "fast_model": null,
+  "preserves_thinking": true,
+  "emit_clear_thinking": false,
+  "setup": null
+}

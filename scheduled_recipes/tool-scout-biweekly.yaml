@@ -1,0 +1,37 @@
+version: "1.0.0"
+title: "Biweekly tool-scout scan (AnkiTov, report-only)"
+description: >
+  Every OTHER Monday 09:40 (parity-gated by tool_scout_biweekly.sh state file):
+  run scripts/hive/tool_scout.py — keyless candidate-tool scan across
+  r/BestGitHubRepos /new (7d, arctic-shift archive API), GitHub seam-keyword
+  search (created:>30d stars:>500), and weeklyrust.substack.com RSS (14d).
+  Report goes to .goose/tool-intake/<date>.md and feeds the T-294 tool-intake
+  pipeline (scout -> triage -> trial -> adopt -> retire, TRIAGE WIP cap 2).
+  NEVER installs, upgrades or pulls; all follow-up is owner-gated. Companion
+  to tool-drift-weekly (version drift) and cargo-deny-weekly (advisories).
+settings:
+  goose_provider: custom_glm
+  goose_model: z-ai/glm-5.3-flash
+  max_turns: 10
+extensions:
+  - type: builtin
+    name: developer
+  - type: platform
+    name: todo
+prompt: |
+  BIWEEKLY TOOL-SCOUT SCAN — recurring job, every other Monday 09:40. Report-only.
+
+  1. Run: bash /Volumes/YBG1TB4Mac/AnkiTov-C/scripts/hive/tool_scout_biweekly.sh
+     If it prints "off-week ... skipping", reply with exactly that one line and STOP.
+     Otherwise it writes .goose/tool-intake/<date>.md and prints the candidate count.
+  2. Read the report. Summarize in <=10 lines: the top candidates by stars across
+     the three sources (reddit/gh-search/weeklyrust), noting anything that sits on
+     an AnkiTov seam (spaced repetition, flashcard/anki, srs learning, sqlite rust,
+     rust cli, screen streaming, text-to-speech). If the report has zero candidates
+     or only trivial ones, reply with one quiet line and STOP.
+  3. HARD RULES: never install, upgrade, brew/cargo install, git pull, pip install,
+     or modify any tool; never touch jj/git state of AnkiTov-C; never post to
+     hive channels; never write to latest.md. The report is the deliverable —
+     triage/adopt decisions are OWNER-GATED (T-294 pipeline, TRIAGE WIP cap 2).
+     If the script fails, retry ONCE; if it fails again, end with a one-line
+     failure report (do not debug deeply).

@@ -1,0 +1,74 @@
+{
+ "name": "custom_qwen4_ub3090",
+ "engine": "openai",
+ "display_name": "Qwen4-35B-A3B (ub3090, general work)",
+ "description": "Qwen4-35B-A3B GPTQ-INT4 (vLLM qwen4 image + sm86 patches, DFlash2) behind modelgate on ub3090 :8080 - 262k ctx, vision, tools. One GPU: asking the same endpoint for inkling-2-mini swaps Caveling in (~90 s); asking for this model swaps it back (~5.5 min). T-311 (2026-12-14): modelgate serves effort aliases qwen4-off/-low/-high/-xhigh (+ full-name variants) \u2014 pick them straight from the model chooser, server injects chat_template_kwargs.reasoning_effort; engine default is low; off = 0 reasoning tokens. Raising effort needs a bigger max_tokens or the answer comes back empty.",
+ "api_key_env": "CUSTOM_INKLING_UB3090_API_KEY",
+ "base_url": "http://100.116.49.86:8080/v1",
+ "base_path": null,
+ "models": [
+  {
+   "name": "qwen4-35b-a3b",
+   "context_limit": 262144,
+   "input_token_cost": null,
+   "output_token_cost": null,
+   "currency": null,
+   "supports_cache_control": null,
+   "reasoning": true,
+   "vision_capable": true
+  },
+  {
+   "name": "qwen4-off",
+   "context_limit": 262144,
+   "input_token_cost": null,
+   "output_token_cost": null,
+   "currency": null,
+   "supports_cache_control": null,
+   "reasoning": true,
+   "vision_capable": true
+  },
+  {
+   "name": "qwen4-low",
+   "context_limit": 262144,
+   "input_token_cost": null,
+   "output_token_cost": null,
+   "currency": null,
+   "supports_cache_control": null,
+   "reasoning": true,
+   "vision_capable": true
+  },
+  {
+   "name": "qwen4-high",
+   "context_limit": 262144,
+   "input_token_cost": null,
+   "output_token_cost": null,
+   "currency": null,
+   "supports_cache_control": null,
+   "reasoning": true,
+   "vision_capable": true
+  },
+  {
+   "name": "qwen4-xhigh",
+   "context_limit": 262144,
+   "input_token_cost": null,
+   "output_token_cost": null,
+   "currency": null,
+   "supports_cache_control": null,
+   "reasoning": true,
+   "vision_capable": true
+  }
+ ],
+ "headers": null,
+ "supports_streaming": true,
+ "requires_auth": true,
+ "fast_model": null,
+ "dynamic_models": null,
+ "model_doc_link": null,
+ "env_vars": null,
+ "timeout_seconds": 600,
+ "setup_steps": [],
+ "skip_canonical_filtering": false,
+ "preserves_thinking": true,
+ "catalog_provider_id": null,
+ "context_limit": 262144
+}

@@ -1,0 +1,50 @@
+version: "1.0.0"
+title: "Idea-rank digest (biweekly, Mon + Thu 09:00)"
+description: "Recurring — run scripts/hive/idea_rank.py (sleepytoken-style Mine step) from a fresh scratch workspace off main, copy the digest into the real repo's .goose/offload/idea-rank/, and report the ranked top ideas to the owner. NEVER dispatches, NEVER mentions hive lanes, NEVER files tasks — the owner picks."
+instructions: |
+  Follow the procedure in the user's prompt exactly. It is self-contained.
+  Be concise. Use plain Markdown (never JSON-array tables).
+prompt: |
+  IDEA-RANK DIGEST — recurring job, Mondays + Thursdays 09:00 (owner go 2026-12-13).
+
+  ## Context
+  - Tool: scripts/hive/idea_rank.py on AnkiTov-C main (landed ce3c910f8).
+    It mines PARKED/deferred/pending-owner lines from briefs + open hive
+    ledger tasks, ranks them by rarity-weighted recurrence across goose
+    sessions.db (READ-ONLY, mode=ro — never write to sessions.db).
+  - The shared working copy /Volumes/YBG1TB4Mac/AnkiTov-C may lag main (lane
+    workspaces), so ALWAYS run from a fresh scratch workspace off main.
+
+  ## Procedure
+  1. Scratch workspace: cd /Volumes/YBG1TB4Mac/AnkiTov-C &&
+     jj workspace forget idea-rank-run 2>/dev/null; rm -rf
+     /tmp/idea-rank-run; jj workspace add --name idea-rank-run -r main
+     /tmp/idea-rank-run
+     (If workspace forget errors because it does not exist, that is fine — proceed.)
+  2. Run: python3 /tmp/idea-rank-run/scripts/hive/idea_rank.py --top 12 \
+       --briefs-dir /Volumes/YBG1TB4Mac/AnkiTov-C/.goose/briefs \
+       --tasks-file /Volumes/YBG1TB4Mac/AnkiTov-C/hive/specs/tasks.md \
+       --out-dir /Volumes/YBG1TB4Mac/AnkiTov-C/.goose/offload/idea-rank
+     The overrides are REQUIRED: a fresh workspace off main has no gitignored
+     .goose/ tree.
+  3. Clean up: cd /Volumes/YBG1TB4Mac/AnkiTov-C && jj workspace forget idea-rank-run && rm -rf /tmp/idea-rank-run
+  4. Report to the owner: the top-5 ranked ideas, one line each
+     (sessions count + ledger id + one-line gist), plus the digest path.
+     If the script exits non-zero, report the error verbatim and STOP.
+
+  ## HARD LIMITS (STRICT)
+  - NEVER send hive/buzz mentions, NEVER file tasks, NEVER edit
+    hive/specs/tasks.md, NEVER update latest.md — dispatch is the
+    owner's manual act per the Focus Protocol.
+  - NEVER write to goose sessions.db (read-only mode=ro only; the script
+    already enforces this — do not "improve" it).
+  - Do not run the script from the shared working copy.
+  - This job's only writes: the digest file copy (gitignored) + its own
+    scratch workspace lifecycle.
+
+settings:
+  goose_provider: custom_glm
+  goose_model: z-ai/glm-5.3-flash
+extensions:
+  - type: builtin
+    name: developer

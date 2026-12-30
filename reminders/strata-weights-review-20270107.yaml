@@ -1,0 +1,44 @@
+version: "1.0.0"
+title: "Strata weights disposition (4-week hold expires 2027-01-07)"
+description: "Owner directive 2026-12-10: Qwen3.8-Flash-Next/Strata retired on ub3090 but its 102 GB of weights are KEPT FOR 4 WEEKS (until 2027-01-07) as a fallback while Qwen4 proves itself. Monthly check from 2027-01-07: report whether the Strata files are still needed, propose deletion, and NEVER delete without the owner's explicit yes in the current message."
+settings:
+  max_turns: 8
+  goose_provider: custom_glm_bili
+  goose_model: z-ai/glm-5.3-flash
+instructions: |
+  Be concise, plain Markdown. You are a reminder job, not an actor: report, propose, ask.
+  Never delete files, stop services, or change config without the owner's explicit yes in a
+  message of the current session.
+prompt: |
+  DATE GATE: If today is BEFORE 2027-01-07, print exactly one line —
+  "ARMED: strata-weights-review fires from 2027-01-07 (4-week hold on the 102 GB strata weights)" —
+  and stop.
+
+  From 2027-01-07 onward, run this check:
+
+  1. Is the Strata retirement holding up? Verify ub3090 has been running the
+     modelgate lane normally:
+       ssh ub3090 'curl -s http://100.116.49.86:8080/health; systemctl --user is-active modelgate.service strata.service'
+     Expect modelgate active, strata inactive. Report anything else verbatim.
+
+  2. Size and contents of the weights:
+       ssh ub3090 'du -sh ~/.local/share/strata 2>/dev/null; df -h / | tail -1'
+     Expect ~102 GB in ~/.local/share/strata. If the directory is already gone, report that
+     and stop (then remove this schedule: `goose schedule remove --schedule-id strata-weights-review`
+     and delete /Users/ybg/.local/share/goose/reminders/strata-weights-review-20270107.yaml).
+
+  3. Has anything actually needed Strata since 2026-12-10? Look for a reason to keep it:
+     - any goose session or hive lane pinned to custom_strata_ub3090 (provider JSON now
+       ~/.config/goose/custom_providers/custom_strata_ub3090.json.retired-20261210),
+     - any Qwen4 shortfall the owner complained about (empty answers, Hebrew, huge-context work).
+     State plainly: "no reason to keep it" or the concrete reason.
+
+  4. Report to the owner in <=10 lines: hold status, disk figures, whether Strata was needed,
+     and the exact deletion command you propose (do NOT run it):
+       ssh ub3090 'rm -rf ~/.local/share/strata'
+     plus the revival note (restore custom_strata_ub3090.json.retired-20261210, then
+     `systemctl --user enable --now strata.service`; strata is NOT a modelgate engine).
+
+  5. Ask the owner for the decision (delete now / keep another month). If the owner says delete,
+     run it in the current session, verify the freed space, and update the memory file
+     ~/.config/goose/memory/model-strategy.txt.

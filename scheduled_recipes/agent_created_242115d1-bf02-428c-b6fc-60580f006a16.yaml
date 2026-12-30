@@ -1,0 +1,26 @@
+title: Land kitov-site lane (one-shot 2026-12-28)
+description: One-shot 2026-12-28 09:00 — land the kitov-site lane restructure commit (post-review pricing/terms/refunds v4) per owner decision D5.
+instructions: |
+  One-shot owner-directed task (decision D5, 2026-12-25): land the kitov-site lane on Monday 2026-12-28.
+
+  Context update 2026-12-25: the scaffold commit (site(kitov): KiTov umbrella scaffold + 13-locale i18n, 4a9531bc) is ALREADY on origin/main. The only un-landed commit in the lane is the post-review restructure (menu v4).
+
+  Date guard: if today is NOT 2026-12-28 (Asia/Jerusalem), do nothing — the job misfired; report and exit.
+
+  Steps:
+  1. cd /Volumes/YBG1TB4Mac/AnkiTov-C
+  2. Verify the lane workspace exists: /Volumes/YBG1TB4Mac/AnkiTov-lanes/kitov-site (jj st there).
+     Confirm the lane's top un-landed commit description starts with "site(kitov): post-review pricing/terms/refunds restructure".
+     If the scaffold commit is NOT on origin/main anymore or the lane state diverges from this expectation, STOP and report — do not improvise.
+  3. Land it:
+     scripts/jj-lane.sh land kitov-site "site(kitov): post-review pricing/terms/refunds restructure (menu v4) — save 44%, deck cap 150, errata/refunds under Paddle buyer terms; Paddle launch sequence v4"
+     The land script takes the shared land lock, syncs onto main, moves the main bookmark, and pushes.
+  4. Verify: jj log -r 'main' --limit 3 shows the restructure commit; jj st in the lane is clean.
+  5. Do NOT touch any other lane or the shared @ working copy.
+  6. Report the landed commit id and verification output. If the land fails for any reason, stop and report — do not retry more than once, do not force.
+settings:
+  goose_provider: custom_glm
+  goose_model: z-ai/glm-5.3-flash
+extensions:
+  - type: builtin
+    name: developer

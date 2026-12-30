@@ -1,0 +1,90 @@
+version: 1.0.0
+title: Mimik hands-on trial for instructional material
+description: One-shot trial on 2026-12-27 (DELAYED two weeks by owner 2026-12-11 from the original 2026-12-13) (owner go 2026-12-11) — install the Mimik Chrome extension, record a real flow on ankitov.org, export, judge quality. GREEN → file the draft board card via scripts/board.py and dispatch @Scribe + @Engineer. RED → report, file nothing.
+instructions: You are a scheduled trial job. Follow the prompt procedure exactly. Plain Markdown only. NEVER commit secrets, never touch other lanes' WIP.
+prompt: |
+  Mimik hands-on trial (owner directive 2026-12-11: "add it to our tooling preparations
+  for enhancing our instructional material and run your test later down the line
+  followed by filing a board card (@scribe, @engineer) to produce the first teacher
+  guide with it"). Spec doc: buzz-hive/specs/plans/tool-scouting-2026-12-11-mimik-instructional-materials.md
+  (read it first; it holds the evaluation, caveats, draft card, dispatch mechanics).
+
+  DATE GATE: If today is before 2026-12-27, print one line "ARMED: mimik-trial-20261227 runs on 2026-12-27" and stop.
+
+  TOOL: https://github.com/westpoint-io/mimik — MIT. Chrome extension (MV3, id
+  jmfohdaflahliammccpiadmkcibohgha) records a tab's workflow into a step-by-step guide
+  with annotated screenshots; client-side export to Markdown/PDF/video/GIF/DOCX/HTML.
+  Guide Me replay + Smart blur are extension-only. Fully local, no account.
+
+  PROCEDURE:
+
+  1. INSTALL. Preferred: from the Chrome Web Store page
+     https://chromewebstore.google.com/detail/mimik/jmfohdaflahliammccpiadmkcibohgha
+     in the owner's Chrome. If the store install needs interaction the job cannot do,
+     fallback: clone the repo, build the extension per CONTRIBUTING.md (pnpm), and
+     launch Chrome with --load-extension=<dist dir> (unpacked). Verify the extension
+     is present (chrome://extensions or CDP target list). Do NOT proceed past step 1
+     if installation fails — go to step 6 RED.
+
+  2. RECORD a real flow: "Download a deck pack from ankitov.org". Steps: open
+     https://ankitov.org/deck-packs/ → pick math (or the owner's locale page) →
+     click a .apkg download → land on the deck-packs detail/category page. Drive the
+     browser yourself via CDP if helpful (~/.cache/cdpeval.py exists for eval/nav; a
+     fresh Chrome instance with the loaded extension + --remote-debugging-port works
+     well). Let Mimik capture; its clicks are intercepted pre-navigation so SPA
+     transitions record fine.
+
+  3. EXPORT the guide as Markdown AND one screenshot-bearing format (PDF or HTML).
+     Store artifacts in /Volumes/YBG1TB4Mac/AnkiTov-C/.goose/offload/mimik-trial-20261227/
+     (gitignored; do NOT commit screenshots into the repo).
+
+  4. JUDGE quality, bluntly: step merging (are rapid clicks sane?), screenshot
+     annotations (highlight+zoom present?), noise steps (do focus/scroll spam steps?),
+     export fidelity (Markdown usable for a docs page? PDF layout sane?), Guide Me
+     viability (does replay work on the recorded page?). No AI keys configured —
+     judge the rule-based descriptions.
+
+  5. VERDICT GREEN → file the card + dispatch:
+     a. `cd /Volumes/YBG1TB4Mac/AnkiTov-C/hive && python3 scripts/board.py create \
+        --title "Produce the first teacher guide with Mimik (record → export → publish)" \
+        --role scribe --priority 4 \
+        --body "$(python3 - <<'EOF'
+        import pathlib; print(pathlib.Path('/Volumes/YBG1TB4Mac/AnkiTov-C/buzz-hive/specs/plans/tool-scouting-2026-12-11-mimik-instructional-materials.md').read_text().split('## Board card to file after a green trial (draft — trial job files it)')[1].split('- dispatch:')[0])
+        EOF
+        )"`
+        (the body block carries the triage lines spec:/gate:/evidence:/critical: — verify
+        with `python3 scripts/board.py list` that the card exists and is in backlog)
+     b. Dispatch mentions to BOTH lanes. Export auth first (NOT auto-injected):
+        read owner private key from `~/.config/ankitov/hive-owner.key` → export
+        BUZZ_PRIVATE_KEY, and export BUZZ_RELAY_URL=ws://100.89.254.76:3000. Use
+        `/Volumes/YBG1TB4Mac/AnkiTov-C/buzz-hive/target/release/buzz`. Use the
+        DERIVED pubkey of each lane (from `hive/agent-team.json` `agents.<lane>.pubkey`
+        or the "pubkey=" startup line in `hive/.run/logs/<lane>.log`) for --mention
+        — NEVER pass a private_key value itself as a pubkey. Send one mention per lane with --content naming the
+        board card id + one-line ask: scribe → produce the guide (card ref), engineer
+        → FYI tooling support role for Mimik desktop installs. If a send fails, retry
+        once, then record the failure in your report (do NOT block on it).
+     c. Update .goose/briefs/latest.md (prepend a short entry: trial verdict, card id,
+        dispatch events, artifact paths).
+  6. VERDICT RED or blocked (install failed, recording broken, exports unusable):
+     do NOT file the card. Report the failure chain + what blocked it to the owner in
+     your final message, update latest.md with the verdict, and mark Mimik parked
+     in the spec doc with a one-line reason via a git commit in buzz-hive
+     (path-scoped `git add specs/plans/tool-scouting-2026-12-11-mimik-instructional-materials.md`,
+     `git commit -s`, push myfork ankitov-hive).
+
+  7. SELF-REMOVAL (after reporting, both verdicts):
+     - `goose schedule remove --schedule-id mimik-trial-20261227`
+     - `rm -f ~/.local/share/goose/scheduled_recipes/mimik-trial-20261227.yaml`
+       (known gotcha: leaving this file makes the schedule resurrect)
+     - Keep the source recipe at ~/.local/share/goose/reminders/mimik-trial-20261227.yaml.
+     - Confirm with `goose schedule list`.
+  settings:
+    goose_provider: custom_glm
+    goose_model: z-ai/glm-5.3-flash
+
+extensions:
+  - type: builtin
+    name: developer
+  - type: platform
+    name: todo

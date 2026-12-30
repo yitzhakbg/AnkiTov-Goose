@@ -1,0 +1,20 @@
+{
+  "name": "custom_hetzner_qwen4",
+  "engine": "openai",
+  "display_name": "Qwen4 35B via Hetzner Inference API",
+  "description": "Hetzner-hosted Qwen4-35B-A3B (FP8, 1M ctx) via inference.hetzner.com; usage-based token ankitov-trial (cap 10 EUR/mo); pricing in 0.055 / cached 0.010 / out 0.33 EUR per Mtok",
+  "api_key_env": "HETZNER_INFERENCE_TOKEN",
+  "base_url": "https://inference.hetzner.com/v1",
+  "models": [
+    {
+      "name": "Qwen/Qwen4-35B-A3B",
+      "context_limit": 1048576,
+      "input_token_cost": 0.055,
+      "output_token_cost": 0.33,
+      "currency": "EUR",
+      "supports_cache_control": true,
+      "reasoning": true,
+      "vision_capable": true
+    }
+  ]
+}

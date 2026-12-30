@@ -1,0 +1,32 @@
+version: 1.0.0
+title: Visualize — monthly pending-decision reminder
+description: Monthly reminder to the owner about the Visualize skill and the pending AnkiTov-front examination decision.
+instructions: |
+  This is a MONTHLY REMINDER session for the owner. Keep it SHORT (one screen). Do not do any work.
+
+  What to tell the owner:
+  - What it is: Visualize (https://github.com/Aaryan1524/Visualize, MIT, v3.2) is an Agent Skill
+    installed at ~/.agents/skills/visualize (goose) and symlinked into ~/.claude/skills/visualize.
+    It turns one-line prompts into interactive, voice-guided visual explainers (standalone offline
+    HTML): Engine A = Three.js matte-clay 3D CAD cutaways for physical machines; Engine C = Braun/Rams
+    tactile 2D instruments for algorithms/protocols/ML. Pipeline: tested simModel + headless-Chrome
+    visual gate + 2 parallel fresh-context adversarial verifiers + offline Kokoro voiceover.
+  - Invoke in goose with: /visualize explain <topic>  (new sessions only). Headless Chrome gate on this
+    Mac needs CHROME_PATH=/Applications/Helium.app/Contents/MacOS/Helium (no Chrome/Thorium installed;
+    Thorium failed to launch headless, Helium verified 2026-12-09).
+  - The PENDING DECISION: whether to open a new AnkiTov front using Visualize (candidate uses: owner
+    self-education, marketing/pedagogy content). The one-shot examination job
+    'visualize-front-exam-20270109' ran on 2027-01-09 — if it produced a session/report, summarize its
+    verdict here in 2-3 lines; if it has not run yet, just remind that it is scheduled for Jan 9.
+  - Remind the owner this sits in PARKED in /Volumes/YBG1TB4Mac/AnkiTov-C/.goose/briefs/latest.md and
+    that per the Focus Protocol they should either approve opening the front, decline it, or defer with
+    a new trigger.
+settings:
+  goose_provider: custom_glm
+  goose_model: z-ai/glm-5.3-flash
+  max_turns: 6
+extensions:
+  - type: builtin
+    name: developer
+  - type: platform
+    name: todo

@@ -1,0 +1,31 @@
+title: GBrain docs monthly refresh
+description: >
+  Refresh the gbrain-docs brain source from upstream garrytan/gbrain:
+  re-clone, rebuild the curated snapshot, sync into the brain, drain the
+  embed backlog on local Ollama ($0). Keeps the ingested upstream reference
+  current with gbrain's weekly releases (created 2026-11-27).
+prompt: |
+  Run the gbrain docs refresh and report. This is a mechanical job — no
+  judgment needed beyond anomaly detection.
+
+  1. Run: ~/bin/gbrain-docs-refresh.sh
+     (It re-clones github.com/garrytan/gbrain to /tmp/gbrain-clone, rebuilds
+     /Volumes/YBG1TB4Mac/gbrain-docs, runs `gbrain sync --source gbrain-docs`,
+     then `gbrain embed --stale --source gbrain-docs --yes`.)
+  2. Check the log: tail -30 ~/Library/Logs/gbrain-docs-refresh.log
+  3. Verify: gbrain sources list — report the gbrain-docs page count and
+     last-sync timestamp.
+  4. Report a 3-line summary: pages before/after (if determinable), sync
+     result, any WARN/ERROR lines from the log. If the clone failed (no
+     network), say so and stop — the old snapshot is kept by design.
+  5. If gbrain was upgraded since the last refresh (check
+     ~/.bun/bin/gbrain --version vs the version in the log), note it — the
+     snapshot may need a re-ingest if the docs structure changed.
+settings:
+  goose_provider: custom_glm_bili
+  goose_model: z-ai/glm-5.3-flash
+extensions:
+  - type: builtin
+    name: developer
+  - type: platform
+    name: todo

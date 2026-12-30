@@ -1,0 +1,22 @@
+title: yt-vimeo-upload-daily
+description: Daily batch of private uploads of the Vimeo export to the personal YouTube channel
+settings:
+  goose_provider: custom_opencode_go
+  goose_model: deepseek-v4.1-flash
+  max_turns: 6
+extensions:
+  - type: builtin
+    name: developer
+instructions: |
+  Daily Vimeo→YouTube upload batch. Do exactly this, nothing else:
+
+  1. Run: /opt/homebrew/bin/python3 /Users/ybg/bin/yt-vimeo-uploader.py
+     (uploads up to 5 private videos/day with playlist membership, then verifies all uploaded so far)
+  2. Read the output.
+  3. If the output contains "ALL VERIFIED x2 — DELETED":
+     - run: goose schedule remove --schedule-id yt-vimeo-upload-daily
+     - delete the recipe file ~/.local/share/goose/reminders/yt-vimeo-upload-daily.yaml
+     - reply "DONE: all 112 Vimeo videos uploaded, verified and disk copies deleted".
+  4. Otherwise reply with a one-line progress summary, e.g. "Uploaded 22/112, verified 22/112, next batch tomorrow".
+     A "STOP: daily cap" or "STOP: YouTube quota exceeded" line is normal — not an error.
+  5. Do NOT modify any other files. Do NOT upload anything yourself. Do not delete videos from disk manually.

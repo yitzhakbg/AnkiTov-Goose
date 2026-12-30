@@ -48,3 +48,14 @@ prompt: |
      - Keep the source recipe at ~/.local/share/goose/reminders/extensions-facility-review.yaml for reuse.
   5. End with a one-paragraph summary the owner can read in the session: freshness findings, recommendation,
      the decision requested.
+
+  ## Triage + pre-flight (added 2026-11-09, owner accepted)
+  - Before calling a bump "structural", grep the crate's actual call sites in backend/src. If the
+    API surface is tiny (<=5 identifiers) AND the fixed version is already present in Cargo.lock
+    transitively, treat the bump as EXECUTABLE on owner GO instead of parking it for a week.
+    Evidence 2026-11-09: zip 2->9 = 2 call sites, zip 9.1.3 already in lock via calamine -> shipped same day.
+  - Pre-flight pairing check: the pinned provider/model pair must match (custom_glm_bili serves
+    z-ai/glm-5.3-flash; google/gemini-3.8-flash requires custom_gemini_bili). A mismatched pair
+    produces empty 0-token sessions (see the 08:00 flashnext-morning-report failure).
+  - Standing gate rule (owner accepted 2026-11-09): any commit touching backend/ runs BOTH
+    harnesses before push, not just cargo-deny bumps.

@@ -1,0 +1,84 @@
+version: 1.2.0
+title: AnkiTov MLA weekly check-in
+description: Weekly verification for the YouTube Multi-Language Audio (MLA) rollout — 60s video complete (12/12 dubs); keeps dubs+captions healthy and gates the 2min/Missing-Layer batches
+prompt: |
+  Weekly MLA (Multi-Language Audio) check-in for the AnkiTov YouTube channel. Today's date is in your session context.
+
+  STATE (updated 2026-12-14): the 60s rollout is COMPLETE — all 12 non-English dubs attached to the
+  live 60s video and verified live (he/fr/es attached 2026-11-30; the other 9 uploaded 2026-11-30,
+  verified 2026-12-07 and 2026-12-14). This weekly run is now a HEALTH CHECK, not a build-and-attach
+  drive: (a) the target video has not re-uploaded, (b) all 12 dubs still serve, (c) manual EN
+  captions still serve, (d) brief + README log carry current state. Only step 5 (more languages)
+  is production work, and it is owner-gated.
+
+  CONTEXT (decided 2026-10-29): the 12 non-English 60s intros roll out as MLA audio tracks on the
+  EXISTING English 60s video (one video, dubbed audio tracks — NOT separate uploads). Owner ruling:
+  stagger builds at 3-4 languages per day max. Attach flows are ALWAYS a manual owner step in
+  YouTube Studio — there is NO API for dubbed audio tracks, and the agent never auto-posts or
+  auto-uploads to YouTube.
+
+  DO THIS, IN ORDER:
+  0. TOKEN PRE-FLIGHT: if any YouTube API call returns 401, the token is expired — refresh via the
+     standing runbook: POST to `token_uri` from ~/.config/ankitov/youtube_token.json with
+     {refresh_token, client_id, client_secret, grant_type=refresh_token}; save the new access_token
+     into BOTH the `access_token` AND `token` fields of that JSON. NEVER drop the `scopes` key —
+     yt_upload.py's narrow-scope save once silently deleted the youtube.force-ssl scope (found
+     2026-11-09; the save path is patched, but a bad write can still bite). Verify with a
+     read-only captions.list before continuing.
+  1. Read /Volumes/YBG1TB4Mac/AnkiTov-C/.goose/briefs/latest.md — check the Monitoring/decisions
+     sections for MLA progress notes from the past week.
+  2. RESOLVE THE CURRENT LIVE 60s VIDEO ID — it has churned 5 times already (dubs/captions/metadata
+     do NOT survive re-uploads; old IDs get deleted):
+     9ILduKpONJQ (original) → lX5iURf1f48 (v2) → RH8cU_tC31A (v3) → g0QBjZxCIA4 (v4) →
+     0ewVxS_Q6A8 (v5, uploaded 2026-11-04). Do NOT trust a hardcoded ID:
+     a) Read the TARGET section of /Volumes/YBG1TB4Mac/Videos/redub-pipeline/mla/README.md.
+     b) Verify via the YouTube API (token ~/.config/ankitov/youtube_token.json, read-only
+        videos.list + playlistItems on the channel's uploads playlist, title ~"60 second") that
+        the README's target is still the live public 60s video. If it changed, UPDATE the README
+        TARGET section first, then continue.
+     Track files in /Volumes/YBG1TB4Mac/Videos/redub-pipeline/mla/ are cut to the v2/v3 timeline —
+     valid for any re-upload whose audio is the v2/v3 audio (v3→v5 audio is byte-identical). If a
+     future re-render changes the AUDIO, tracks must be rebuilt via mla_build_v2.py.
+  3. VERIFY THE 12 DUBS ARE STILL LIVE (standing check): yt-dlp ground truth on the target video
+     (yt-dlp -J --skip-download; collect the audio-track languages) must show ALL of
+     en-US, ar, de, es, fr, hi, it, iw, ja, ko, pt, ru, zh-CN. The API cannot list dubbed audio
+     tracks — yt-dlp is the only ground truth. If any language is MISSING:
+     - check the Studio Languages table (owner eyeball / CDP read-only) for processing or
+       auto-dub-refusal rows ("Audio track rejected" class — he hit this 2026-11-16);
+     - the retry asset is AnkiTov_60s_audio_<lc>_48k.wav (48kHz-stereo WAV) in mla/ — the Studio
+       attach flow that WORKED used the 48k WAVs, NOT the m4a;
+     - attaching is a MANUAL owner step: studio.youtube.com → the video → Audio → "Add dubbed
+       audio" → upload → label the language → Publish; delete any auto-dub for that language
+       first or the upload refuses. Full procedure: mla/UPLOAD_CHECKLIST.md.
+     If all 12 show, state "rollout intact" and move on — no owner action needed.
+  4. CAPTIONS REGRESSION CHECK (standing): captions.list must return 200 on all 3 videos
+     (60s / 2min fmccbBQBQ6s / Missing-Layer FJFTXIpuAr4) with a manual EN `standard` track in
+     status=serving. A 403 means the youtube.force-ssl scope was dropped again → ask the owner to
+     re-consent via caps_fix/yt_oauth_caps.py (browser step), then run caps_fix/upload_caps.py
+     retargeted to the current IDs. (The 2026-11-16 fix holds as of 2026-12-14.)
+  5. MORE LANGUAGES — OWNER-GATED, production work only if the owner asks (60s has none left):
+     next frontier is the 2min video (fmccbBQBQ6s, 128.967s) and Missing-Layer video
+     (FJFTXIpuAr4, 328.103s) — both carry only he/fr/es; the other 9 locales each need a full
+     slot-set build (bigger TTS volume; scripts come from the finalized
+     /Volumes/YBG1TB4Mac/AnkiTov-C/.goose/nlm-batch/final/video-script-{lc}-*.md for the matching
+     video). Build rules: mla_build_v2.py ONLY (mla_build.py has a documented rate bug — never
+     use); clips via tts.py (voice Charon); 3-4 languages per day max (owner directive); verify
+     every built track's duration against the video's exact length (60s = 67.50s class) before
+     handing to the owner with the Studio attach instructions (mla/README.md + UPLOAD_CHECKLIST.md).
+     NEW TTS/VOICE TOOL ADOPTION: any new TTS or voice tool goes through the tool-intake funnel
+     (T-294) with the license-check-first owner rule (2026-12-13): check code + weights + outputs
+     + deps licenses BEFORE trialing — precedent: OmniVoice skipped (CC-BY-NC weights).
+  6. Remind the owner of anything still pending from the brief's Pending Owner Decisions
+     (lead with them, one line each).
+  7. END OF RUN — update BOTH state files so the next check-in starts current:
+     a) /Volumes/YBG1TB4Mac/AnkiTov-C/.goose/briefs/latest.md — MLA entry at top (what's verified,
+        what's built, what's next); verify the first-line anchor before editing (append-at-top,
+        parallel sessions race);
+     b) /Volumes/YBG1TB4Mac/Videos/redub-pipeline/mla/README.md — append a dated `RE-VERIFIED`
+        line to the ATTACH STATE section with the target ID + dub/caption verdict (this is what
+        step 2a reads next week; past sessions kept it, do not skip).
+
+  PRONUNCIATION LAW (standing): "AnkiTov" is spoken as if written "AnkiTove" (long O) in ALL
+  generated audio — tts.py enforces this (PRONUNCIATION_MAP); never bypass it. Spoken CTA in ALL
+  dub scripts says ankitov.org while end cards show ankitov.com — owner ruled 2026-11-30 to KEEP
+  this mismatch; do not "fix" spoken .org in any future re-cut.

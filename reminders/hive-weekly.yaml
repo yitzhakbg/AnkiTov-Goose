@@ -1,0 +1,44 @@
+version: "1.0.0"
+title: "Hive weekly metrics + stale-claim sweep (B-0081)"
+description: >
+  Every Monday 10:15: run hive/hive-weekly.sh from a fresh scratch workspace off
+  main. It prints and appends 2 lines to .goose/briefs/latest.md — the weekly
+  dispatch/claim/verdict line and the tier-metrics/override-ratchet line — and
+  sweeps stale claimed cards (>24h) back to backlog. Report-only otherwise.
+instructions: |
+  Follow the procedure in the prompt exactly. Be concise; plain Markdown.
+prompt: |
+  HIVE WEEKLY METRICS — recurring job, Mondays 10:15 (B-0081). Deterministic
+  script + short report.
+
+  ## Procedure
+  1. Fresh scratch workspace off main (the shared working copy may lag main):
+     cd /Volumes/YBG1TB4Mac/AnkiTov-C &&
+     jj workspace forget hive-weekly-run 2>/dev/null;
+     rm -rf /tmp/hive-weekly-run;
+     jj workspace add --name hive-weekly-run -r main /tmp/hive-weekly-run
+  2. Run: bash /tmp/hive-weekly-run/hive/hive-weekly.sh
+     - Resolves HIVE via hive_home() = /Volumes/YBG1TB4Mac/AnkiTov-C/hive (the
+       T-304 layout); reads hive/.run/board.sqlite3 and hive/.run/logs/hive-up.log;
+       writes hive/.run/logs/hive-weekly.json; appends 2 lines to
+       /Volumes/YBG1TB4Mac/AnkiTov-C/.goose/briefs/latest.md.
+     - Sweeps claimed cards older than CLAIM_TTL_SECS (default 86400) back to backlog.
+  3. Cleanup: cd /Volumes/YBG1TB4Mac/AnkiTov-C &&
+     jj workspace forget hive-weekly-run && rm -rf /tmp/hive-weekly-run
+  4. Report to the owner in <=8 lines: the two printed lines (Hive weekly … and
+     Hive tiers …) and any swept card ids. If the script exits non-zero, report
+     the error verbatim and STOP.
+
+  ## HARD LIMITS (STRICT)
+  - NEVER edit hive/specs/tasks.md or file/dispatch cards; NEVER send mentions.
+  - Do not run the script from the shared working copy (stale @ may lack the T-304
+    hive_home() path helper).
+  - The only writes are the script's own: stale-claim sweep, state json, and the
+    2 appended brief lines.
+settings:
+  goose_provider: custom_glm
+  goose_model: z-ai/glm-5.3-flash
+  max_turns: 12
+extensions:
+  - type: builtin
+    name: developer

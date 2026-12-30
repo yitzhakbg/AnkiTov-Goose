@@ -1,0 +1,109 @@
+version: "1.1.0"
+title: "Weekly cargo-deny advisory sweep (AnkiTov-C)"
+description: "Recurring Monday 09:00 — run `cargo deny check advisories` on the AnkiTov-C root lockfile. Green = one-line log and stop. Red = assess exposure, execute semver-clean bumps through the double-harness gate from a jj lane workspace (NEVER the shared checkout), or propose structural fixes with review dates in latest.md. Never runs a full `cargo update`; never pushes without both harnesses green."
+instructions: |
+  Follow the procedure in the user's prompt exactly. It is self-contained.
+  Be concise. Use plain Markdown (never JSON-array tables).
+prompt: |
+  WEEKLY ADVISORY SWEEP (cargo-deny) — recurring job, Mondays 09:00.
+
+  ## Context
+  - Repo: /Volumes/YBG1TB4Mac/AnkiTov-C (jj+git colocated; `main` tracks origin/main).
+  - Tool: cargo-deny (installed at ~/.cargo/bin), policy file: deny.toml at repo root.
+  - Baseline: the [advisories].ignore list in deny.toml IS the baseline — anything
+    flagged there is expected. The ignore comments carry the authoritative reason
+    and review date; check them, don't trust this recipe's snapshot. History:
+    the 2026-10-28 sweep took 17 RustSec errors down to the baseline; the old
+    idna ignore (RUSTSEC-2024-0421) was RESOLVED and removed 2026-11-30 by the
+    loco-rs 1.4.0 migration. Standing entries as of 2026-12-14:
+    RUSTSEC-2026-0459 (libsqlite3-sys, review 2027-02-28) and RUSTSEC-2026-0543
+    (chrono unmaintained, jiff migration — review 2026-12-01, OVERDUE).
+  - If any ignore entry's review date has passed, surface it to the owner even
+    on a green run (one extra line after the green line — still no hive post,
+    no commit, no latest.md edit).
+
+  ## Procedure
+  1. cd /Volumes/YBG1TB4Mac/AnkiTov-C && cargo deny check advisories
+     (read-only in the shared checkout is fine for the check itself).
+  2. GREEN ("advisories ok"): print exactly one line —
+     "cargo-deny-weekly <today's date>: advisories ok — baseline clean" — and
+     STOP (plus the overdue-review-date line if one applies). No hive post, no
+     latest.md edit, no commit, nothing else.
+  3. RED: list each new hit (RUSTSEC ID, crate@version, patched-in version).
+     - If EVERY hit is already covered by a deny.toml ignore entry, the advisory
+       DB re-flagged something we already accepted: print one line saying so and
+       STOP.
+     - Otherwise assess exposure against AnkiTov's real attack surface:
+       server stack (h2/hyper/axum via loco-rs), import path (calamine/zip/
+       quick-xml), TLS (rustls/webpki-roots), runtime (tokio).
+
+  ## Red-path execution rules (STRICT)
+  A. SEMVER-CLEAN fixes — `cargo update -p crate@version` reaches a patched
+     version with NO manifest edits: EXECUTE — but ONLY from a jj lane
+     workspace, never from the shared checkout:
+     1. scripts/jj-lane.sh add cargo-deny-<MMDD>  → work in
+        /Volumes/YBG1TB4Mac/AnkiTov-lanes/cargo-deny-<MMDD> (fresh copy off
+        main). Run the bump, `cargo metadata --locked`, lock-diff check, and
+        the gate all INSIDE the lane checkout.
+     2. After bumping: `cargo metadata --locked` must pass, and the Cargo.lock
+        diff must touch ONLY the intended crates. NEVER reintroduce or modify
+        a pest pin (no pest entries have existed in the lock since the
+        2026-11-30 loco-1.4 migration; if pest reappears pinned, STOP and
+        report).
+     3. Run the gate: scripts/harness2/run_all.sh — BOTH harnesses green or
+        the change does NOT ship. Preflight gotcha: it may fail on missing
+        Playwright Chromium — fix with
+        /Users/ybg/.local/share/ankitov/qa-venv/bin/python -m playwright install chromium
+        and re-run.
+     4. Commit inside the lane with plain `jj commit -m "fix(deps): ..."`
+        (the lane working copy is exclusively yours — no split needed, no
+        parallel-session path filtering).
+     5. Land: scripts/jj-lane.sh land cargo-deny-<MMDD> "<msg>" (takes the
+        shared land lock, syncs onto current main, moves main, pushes).
+        Verify `git ls-remote origin main` equals the landed commit id.
+     FORBIDDEN in this job (2026-12-14 incident: the old rule `jj split` in
+     shared @ + `jj bookmark set main -r @- && jj git push` moved main
+     SIDEWAYS and force-pushed it over an un-pushed lane stack of 8 commits —
+     `@-` in the shared copy is usually another lane's stale base, never
+     assume main-based):
+     - `jj bookmark set main -r @-` from the shared checkout, ever.
+     - `jj split` or `jj rebase -r` in the shared checkout.
+     - `jj restore` / `git checkout` of paths you did not change.
+     If the land reports a conflict or a non-fast-forward surprise: STOP, do
+     not force anything, report the exact jj output.
+  B. STRUCTURAL fixes — anything needing a Cargo.toml edit, a loco-rs/validator
+     bump, a major version jump, or a NEW deny.toml ignore entry: DO NOT
+     EXECUTE. Write a one-line proposal into .goose/briefs/latest.md under
+     Monitoring (advisory, crate, proposed fix, review date) and end the
+     session with a clear "OWNER DECISION NEEDED" summary.
+  C. Hard limits: NEVER run a bare `cargo update` (violates the --locked
+     discipline), NEVER post to the hive from this job, NEVER push without the
+     double-harness green.
+
+  ## Reporting
+  - GREEN: the one-liner only.
+  - RED with executed fix: end with a summary — what bumped, gate results,
+    landed commit id — and add one line to latest.md Monitoring.
+  - RED with proposal only: "OWNER DECISION NEEDED" summary + latest.md line.
+
+  ## Triage + pre-flight (added 2026-11-09, owner accepted; updated 2026-12-14)
+  - Before calling a bump "structural", grep the crate's actual call sites in backend/src. If the
+    API surface is tiny (<=5 identifiers) AND the fixed version is already present in Cargo.lock
+    transitively, treat the bump as EXECUTABLE on owner GO instead of parking it for a week.
+    Evidence 2026-11-09: zip 2->9 = 2 call sites, zip 9.1.3 already in lock via calamine -> shipped same day.
+    Evidence 2026-12-14: lettre 0.11.24 -> 0.11.26 (RUSTSEC-2026-0665..0669, five CVEs one crate)
+    = zero call sites, loco ^0.11.4 allowed the bump, shipped same day.
+  - Standing gate rule (owner accepted 2026-11-09): any commit touching backend/ runs BOTH
+    harnesses before push, not just cargo-deny bumps.
+  - 2-STRIKE ESCALATION (owner standing rule 2026-11-21): after 2 failed attempts on the same
+    problem (harness failure, merge conflict, push rejection), stop retrying and delegate to the
+    @escalate subagent with only the relevant file/error context, then fold its fix back. If
+    escalation also fails, surface to owner with the evidence. Never switch the main session
+    model mid-chat.
+  - Pre-flight pairing check (only if the job uses an LLM): the pinned provider/model pair must
+    match — custom_glm_bili serves z-ai/glm-5.3-flash. google/gemini-3.8-flash was RETIRED from
+    all lanes 2026-11-21; the google lane is custom_google_direct (gemma-4-31b-it /
+    gemini-4-hydrogen / gemini-4-neon, via headroom :8789). A mismatched pair produces empty
+    0-token sessions (see the 08:00 flashnext-morning-report failure).
+settings:
+  max_turns: 20

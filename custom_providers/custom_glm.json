@@ -1,0 +1,75 @@
+{
+  "name": "custom_glm",
+  "engine": "openai",
+  "display_name": "GLM",
+  "description": "Custom GLM provider (local headroom proxy on :8787; identical file is canonical on Mac and ybgxps)",
+  "api_key_env": "CUSTOM_GLM_API_KEY",
+  "base_url": "http://localhost:8787",
+  "models": [
+    {
+      "name": "z-ai/glm-5.3-flash",
+      "context_limit": 800000,
+      "input_token_cost": null,
+      "output_token_cost": null,
+      "currency": null,
+      "supports_cache_control": null,
+      "reasoning": false,
+      "vision_capable": true
+    },
+    {
+      "name": "glm-5.3-flash",
+      "context_limit": 800000,
+      "input_token_cost": null,
+      "output_token_cost": null,
+      "currency": null,
+      "supports_cache_control": null,
+      "reasoning": false,
+      "vision_capable": true
+    },
+    {
+      "name": "deepseek/deepseek-v4.1-flash",
+      "context_limit": 800000,
+      "input_token_cost": null,
+      "output_token_cost": null,
+      "currency": null,
+      "supports_cache_control": null,
+      "reasoning": true,
+      "vision_capable": true
+    },
+    {
+      "name": "google/gemini-4-hydrogen",
+      "context_limit": 800000,
+      "input_token_cost": null,
+      "output_token_cost": null,
+      "currency": null,
+      "supports_cache_control": null,
+      "reasoning": true,
+      "vision_capable": true
+    },
+    {
+      "name": "openai/gpt-6.2-sol",
+      "context_limit": 800000,
+      "input_token_cost": null,
+      "output_token_cost": null,
+      "currency": null,
+      "supports_cache_control": null,
+      "reasoning": true,
+      "vision_capable": true
+    }
+  ],
+  "headers": null,
+  "timeout_seconds": null,
+  "supports_streaming": true,
+  "requires_auth": false,
+  "catalog_provider_id": null,
+  "base_path": null,
+  "env_vars": null,
+  "dynamic_models": null,
+  "skip_canonical_filtering": false,
+  "model_doc_link": null,
+  "setup_steps": [],
+  "fast_model": null,
+  "preserves_thinking": true,
+  "emit_clear_thinking": false,
+  "setup": null
+}

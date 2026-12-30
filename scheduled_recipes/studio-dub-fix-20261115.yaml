@@ -1,0 +1,58 @@
+version: "1.0.0"
+title: "Studio dub FIX (Gemini procedure) for the Intro playlist videos at 07:30"
+description: "One-shot 2026-11-15 07:30 (re-armed after the 03:00 scheduler miss) — per-language dub fix (Gemini doc, supersedes the abandoned delete-all dance) across the 3 Intro playlist videos. Driver does the work; this session supervises, verifies, briefs, self-removes."
+settings:
+  goose_provider: custom_strata_ub3090
+  goose_model: qwen3.8-flash-next-iq2_xs
+  max_turns: 25
+instructions: |
+  Follow the prompt procedure exactly. Be concise. Plain Markdown only.
+  Supervise the pre-built driver — do NOT improvise Studio clicks beyond what
+  its logs show.
+prompt: |
+  DATE GATE: if today is BEFORE 2026-11-15, print one line
+  "ARMED: studio-dub-fix-20261115 will run the dub fix at 2026-11-15 07:30" and stop.
+  Otherwise run the FULL PROCEDURE.
+
+  CONTEXT (read carefully): Google removed the HEBREW dub on the 60s video
+  (0ewVxS_Q6A8). The procedure is the GEMINI DOC one (docs.google.com/document/d/
+  1gm-xGSBHvQxyF6t0vqZUBSCxDQ7EzMJqNvQjRfQXwzQ) — NOT any "delete all languages +
+  language switching toggle" idea (that was wrong and is ABANDONED; no such toggle
+  exists). Rules: each language row is independent; never delete working tracks
+  (es/fr are Published and stay); if an AUTO-DUB blocks a language, delete the
+  auto-dub entry first; if a track is re-rejected, re-encode to 48kHz stereo WAV
+  and retry once. File specs are already conformant (44.1kHz mono AAC, 67.496667s
+  vs 67.500s video).
+
+  SCOPE (owner 2026-11-14): the three videos of the Intro playlist:
+    - 0ewVxS_Q6A8 (60s): FIX + INSTALL — he (re-do after Google removal),
+      ja, ko, pt, ru, zh (new). it was published early during the probe (fine),
+      es/fr already Published — leave untouched.
+    - fmccbBQBQ6s (2min) and FJFTXIpuAr4 (Missing Layer): VERIFY-ONLY
+      (he/es/fr already published; the driver only runs yt-dlp checks).
+
+  1. PRE-FLIGHT:
+     a. python3 -c "import playwright" — if it fails use
+        /Users/ybg/.local/share/mise/installs/python/3.12.13/bin/python3 for all calls.
+     b. Driver must exist:
+        /Volumes/YBG1TB4Mac/Videos/redub-pipeline/mla/automation/studio_dub_fix.py
+        If missing — owner-eyes brief and STOP.
+  2. RUN (10-30 min typical):
+        cd /Volumes/YBG1TB4Mac/Videos/redub-pipeline/mla/automation && python3 studio_dub_fix.py
+     The driver restarts Helium with a local CDP port itself, then per locale:
+     auto-dub check → Removed-track deletion (menu-verified) → Add → m4a →
+     Publish → poll Published → 48kHz-stereo-WAV retry once on rejection/stall.
+     Per-locale failures are logged and SKIPPED (never abort the run); hard abort
+     only on login loss / unexpected page.
+  3. AFTER: read state_fix.json (results per locale + yt-dlp verification of all
+     three videos). Expected end state:
+        60s: en + es,fr,he,it,ja,ko,pt,ru,zh (9 dubs)
+        2min + Missing: en + es,fr,iw each (already true)
+     Tracks may show as processing for a while — if the driver reported PUBLISHED
+     for a locale that yt-dlp does not show yet, mark it "pending processing" in
+     the brief, not failed.
+  4. BRIEF via ~/bin/brief-write.sh: per-locale results, yt-dlp table, ko caveat
+     (known s19 truncation — owner attach-now decision), log path
+     ~/Videos/redub-pipeline/mla/automation/studio_dub_fix.log.
+  5. SELF-REMOVE: goose schedule remove --schedule-id studio-dub-fix-20261115
+     AND delete ~/.local/share/goose/scheduled_recipes/studio-dub-fix-20261115.yaml

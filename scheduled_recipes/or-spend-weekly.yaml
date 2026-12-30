@@ -1,0 +1,13 @@
+title: Weekly OpenRouter per-key spend digest
+description: Runs ~/bin/or-spend.sh (management API, read-only) and posts the per-key spend table; flags any bucket <20% of its monthly cap.
+prompt: >
+  Run `bash ~/bin/or-spend.sh` and report its table verbatim. If any line starts with
+  ⚠️, state plainly which bucket is near its cap and recommend what to do (raise cap,
+  rebalance, or investigate the lane). Do not modify any keys, configs, or files.
+  Keep the reply under 15 lines.
+settings:
+  goose_provider: custom_glm
+  goose_model: z-ai/glm-5.3-flash
+extensions:
+  - type: builtin
+    name: developer

@@ -1,0 +1,56 @@
+version: "1.0.0"
+title: "AnkiTov card-generation overnight run (2026-11-14 09:00)"
+description: "One-shot autonomous continuation of the deck-pack factory: check lane/board state, process any landed Wave-L1 sweep YAMLs through the post-chain, run/finish the Bagrut Band I scale-out, deploy verified packs, write the debrief brief. Self-removes after running."
+instructions: |
+  Follow the procedure in the user's prompt exactly. It is self-contained.
+  Be concise. Plain Markdown, never JSON-array tables.
+prompt: |
+  OVERNIGHT CARD-GENERATION RUN (one-shot, fires 2026-11-14 09:00). You are the Strata
+  deep-context engine; this is the continuation of the 2026-11-13 card-generation session.
+
+  ## Pre-flight
+  1. Read the brief HEAD: `sed -n '1,120p' /Volumes/YBG1TB4Mac/AnkiTov-C/.goose/briefs/latest.md`
+     then the handoff: `.goose/briefs/handoffs/2026-11-13-strata-card-generation.md`.
+  2. Open the reply with `Triage: front — overnight card-generation continuation`.
+  3. Provider pairing is already correct (custom_strata_ub3090 + qwen3.8-flash-next-iq2_xs).
+     If http://100.116.49.86:18080/v1/models is unreachable, do NOT start/stop services —
+     report it and stop.
+
+  ## State check
+  - Board: `sqlite3 -readonly buzz-hive/.run/board.sqlite3 "select id,status,priority,role,title from cards where status!='done' order by id;"`
+    (table is `cards`, not `tasks`).
+  - Content-author lane: is it alive? `scripts/hive-status.sh`. Relay is
+    `ws://100.89.254.76:3000` (host-derived community — never localhost).
+  - B-0033 (QFRONT stem templates for de/it/ru/ja/ko/pt/zh/hi) gates the L1 post-chain.
+    Check `grep -n 'QFRONT' scripts/nlm/nlm_pack_to_csv.py` — if the 8 entries landed,
+    process the L1 YAMLs; if not, do NOT invent translations: skip and note it.
+
+  ## Work order
+  A. Bagrut Band I scale-out (8 ops, `judge: true`): run through the loop
+     batch -> judge -> repair -> re-QA -> compile -> decks -> storefront.
+     Judge/repair are already fixed (JSON-first contract, `_verdicts_block`,
+     flagged-cards-only repair with >8500 B prompt guard). Do not re-diagnose them.
+  B. Wave-L1 YAMLs (de/hi/it/ja/ko/pt/zh/hi, 14 ops each): only if B-0033 landed.
+     Notebooks must use LOCAL sources only (never URLs — rpc_code=3).
+  C. Post-chain for any verified pack: compile via multi-json, `generate_decks.py`,
+     `gen_deckpacks.py` (re-run after every manifest rebuild), `deploy-org.sh`,
+     then live-verify with curl + md5 against local dist.
+
+  ## Hard limits
+  - NEVER push, deploy to .com, or touch credentials. .org deploy only.
+  - Batches paced ~2-4 min per op; do not fire ops concurrently against the same notebook.
+  - Truncation rule: if a tool output says "saved to <file>", read that file before
+    answering from the preview.
+  - latest.md: `~/bin/brief-prune.sh` first if it is near 60 KB, then write the debrief
+    brief through `~/bin/brief-write.sh` (one brief, one header). Never write latest.md directly.
+  - Session DB read-only only (`sqlite3 -readonly`, LIMIT, capped content, no credential rows).
+
+  ## Finish
+  Write a debrief brief: what ran, what is verified live, what is blocked and on whose gate,
+  and any owner decision surfaced. Then self-remove this schedule AND delete
+  `~/.local/share/goose/scheduled_recipes/ankitov-cardgen-overnight-20261114.yaml`
+  (removing the schedule alone leaves the file and it resurrects).
+settings:
+  goose_provider: custom_strata_ub3090
+  goose_model: qwen3.8-flash-next-iq2_xs
+  max_turns: 25

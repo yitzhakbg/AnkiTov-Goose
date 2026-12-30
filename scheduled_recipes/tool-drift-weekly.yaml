@@ -1,0 +1,38 @@
+version: "1.0.0"
+title: "Weekly tool-drift check (AnkiTov, report-only)"
+description: >
+  Every Monday 09:00: run scripts/tool-drift-check.sh — a deterministic,
+  report-only inventory of the dev tools we use (goose, jj, cargo tools,
+  xerj, headroom, gbrain, hermit, anki-sync-server, blaze, brew utils)
+  vs their upstream git repos/registries, plus behind-counts for the
+  upstream clones on /Volumes/YBG1TB4Mac. Report goes to
+  .goose/tool-drift/<date>.md. NEVER installs, upgrades or pulls; all
+  bumps are owner-gated proposals. Companion to cargo-deny-weekly
+  (RustSec advisories) and agentos-kit-sync-biweekly (whose JOB 2 this
+  subsumes as of 2026-11-29).
+settings:
+  goose_provider: custom_glm
+  goose_model: z-ai/glm-5.3-flash
+  max_turns: 12
+extensions:
+  - type: builtin
+    name: developer
+  - type: platform
+    name: todo
+prompt: |
+  WEEKLY TOOL-DRIFT CHECK — recurring job, Mondays 09:00. Report-only.
+
+  1. Run: bash /Volumes/YBG1TB4Mac/AnkiTov-C/scripts/tool-drift-check.sh --notify
+     (it writes .goose/tool-drift/<date>.md and sends the macOS notification itself).
+  2. Read the report. Summarize in <=10 lines: every 🔴 row (tool, installed,
+     latest) and any clone row worth attention. If everything is ✅ (or ⚠️ only,
+     e.g. the blaze feed), reply with one green line and STOP.
+  3. If any 🔴 row exists, append ONE line to the HEAD of
+     /Volumes/YBG1TB4Mac/AnkiTov-C/.goose/briefs/latest.md under Monitoring:
+     "tool-drift <date>: <tool> <installed> -> <latest> (owner-gated)".
+     Everything current → write NOTHING to latest.md.
+  4. HARD RULES: never install, upgrade, brew upgrade, cargo install, git
+     pull/merge, or modify any tool; never touch jj/git state of AnkiTov-C;
+     never restart services. All updates are OWNER-GATED — propose, don't act.
+     If the script fails, retry ONCE; if it fails again, end with a one-line
+     failure report (do not debug deeply).

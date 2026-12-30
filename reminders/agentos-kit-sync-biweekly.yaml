@@ -1,0 +1,74 @@
+version: 1.0.0
+title: "agentos-kit reality-sync + tool drift (biweekly)"
+description: >
+  Every 1st and 15th: verify agentos-kit is still synced with reality
+  (goose lessons learned since the last kit commit) and sweep the stack's
+  GitHub-sourced tools/addons for upstream drift. Kit doc updates are
+  executed; tool upgrades are owner-gated proposals only.
+  ## Triage + pre-flight (added 2026-11-09, owner accepted)
+  - Before calling a bump "structural", grep the crate's actual call sites in backend/src. If the
+    API surface is tiny (<=5 identifiers) AND the fixed version is already present in Cargo.lock
+    transitively, treat the bump as EXECUTABLE on owner GO instead of parking it for a week.
+    Evidence 2026-11-09: zip 2->9 = 2 call sites, zip 9.1.3 already in lock via calamine -> shipped same day.
+  - Pre-flight pairing check: the pinned provider/model pair must match (custom_glm_bili serves
+    z-ai/glm-5.3-flash; google/gemini-3.8-flash requires custom_gemini_bili). A mismatched pair
+    produces empty 0-token sessions (see the 08:00 flashnext-morning-report failure).
+  - Standing gate rule (owner accepted 2026-11-09): any commit touching backend/ runs BOTH
+    harnesses before push, not just cargo-deny bumps.
+settings:
+  goose_provider: custom_glm
+  goose_model: z-ai/glm-5.3-flash
+extensions:
+  - type: builtin
+    name: developer
+  - type: platform
+    name: todo
+  - type: platform
+    name: memory
+max_turns: 20
+prompt: |
+  Biweekly ecosystem-sync check. Today: run `date "+%Y-%m-%d"`. Work fast,
+  report short. Two jobs, in order.
+
+  JOB 1 — agentos-kit reality-sync (execute updates):
+  Repo: local /Volumes/YBG1TB4Mac/agentos-kit, remote origin
+  git@github.com:yitzhakbg/agentos-kit.git (SSH push works).
+
+  1. State check: `git -C /Volumes/YBG1TB4Mac/agentos-kit fetch origin &&
+     git status -sb && git log -1 --format="%h %ad %s" --date=iso`.
+     Note the LAST COMMIT DATE — that is the "reality horizon".
+  2. Sweep for goose lessons learned SINCE that date:
+     a. Read the HEAD of /Volumes/YBG1TB4Mac/AnkiTov-C/.goose/briefs/latest.md
+        (sed -n '1,150p' — never cat, it reads tail-first) plus any archive
+        briefs in .goose/briefs/archive/ newer than the horizon.
+     b. Global memory categories relevant to goose tooling: goose-scheduler,
+        user-environment, model-strategy, context-mode-trial, ninfer-3090-setup.
+     c. goose upstream: latest release/changelog of github.com/aaif-goose/goose
+        since the horizon — new recipe/scheduler/extension/desktop features
+        that change what the kit's docs/templates should say.
+  3. If gaps exist that affect the kit's docs or templates (recipe schema,
+     scheduler behavior, extension rules, memory protocol, desktop flows):
+     EDIT the kit's docs/templates accordingly (docs-first; touch core/ only
+     for a real bug), commit with a dated message, PUSH to origin. This push
+     is pre-authorized by the owner (2026-11-05).
+  4. If no gaps: one-line green log, no commit.
+
+  JOB 2 — tool/addon drift sweep (REPORT ONLY, owner-gated):
+  For each GitHub-sourced tool in the stack, compare installed version vs
+  latest upstream release/tag; record behind-by count + last upstream date:
+  - goose itself (aaif-goose/goose) vs `goose --version`
+  - xerj (~/.local/bin/xerj --version) vs its upstream
+  - buzz / billion-context (bili) vs upstream
+  - headroom (~/.local/bin/headroom-proxy-start.sh pins a version) vs upstream
+  - context-mode (/opt/homebrew/bin/context-mode --version) vs upstream
+  - obscura vs upstream
+  - anything else discoverable in ~/.local/bin or /opt/homebrew/bin that came
+    from a GitHub repo (skip brew-managed casks — brew handles those)
+  RULES: NEVER auto-upgrade or auto-install anything. Never touch AnkiTov-C
+  git state. Output = a compact drift table in your final reply + a Monitoring
+  entry appended to the HEAD of latest.md (one line per tool behind, with
+  version gap and review date). Tools current = one green line.
+
+  FINISH: append a dated one-paragraph entry to the HEAD of
+  /Volumes/YBG1TB4Mac/AnkiTov-C/.goose/briefs/latest.md summarizing both jobs
+  (kit verdict + drift verdict). Keep the final reply under ~15 lines.
