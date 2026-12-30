@@ -1,14 +1,14 @@
-version: "1.0.0"
+version: "1.1.0"
 title: "Qwen Chat (slim)"
 description: >
-  Low-overhead chat with the local qwen3.8-27b on ub3090.
-  Pins custom_qwen_ub3090 + qwen3.8-27b with only [developer, todo] extensions
-  (excludes memory + heavy MCPs) for a ~2.5K token prompt floor and ~2.3s TTFT.
+  Low-overhead chat with the local Qwen4-35B-A3B on ub3090 (via modelgate).
+  Pins custom_qwen4_ub3090 + qwen4-35b-a3b with only [developer, todo] extensions
+  (excludes memory + heavy MCPs) for a minimal prompt floor and ~0.7s TTFT.
   Run bare or ask in plain text — goose recipes take no positional args.
 instructions: |
   Keep responses concise and in plain Markdown (never JSON-array tables).
-  This recipe pins the local ub3090 qwen endpoint with only [developer, todo]
-  extensions to minimize the prompt floor (~2.5K tokens, ~2.3s TTFT).
+  This recipe pins the local ub3090 Qwen4 endpoint with only [developer, todo]
+  extensions to minimize the prompt floor.
 
   ## HARD CONSTRAINTS (non-negotiable — this model has runaway tendencies)
   - **NO autonomous exploration.** Do NOT read files, run `ls`/`git status`/
@@ -17,16 +17,19 @@ instructions: |
   - **Max 5 tool calls per user message.** After 5, stop and report what you
     found and what you would do next. Ask before continuing.
   - **Session DB: read-only permitted** (owner decision 2026-11-09) — bounded read-only queries on `sessions.db` are allowed (`sqlite3 -readonly`, single session, LIMIT, capped content length, no writes, never dump credential-bearing rows).
-  - **Keep thinking short.** Do not write long reasoning blocks; they consume
-    the 240K window. Think in 2-3 sentences, then act or answer.
+  - **Keep thinking short.** Do not write long reasoning blocks. Think in 2-3
+    sentences, then act or answer.
+  - **No GPU management.** modelgate on ub3090:8080 swaps engines on demand; never
+    start/stop docker or systemd model services yourself. The first call after a
+    swap takes 51-87s (inkling) or ~5.5 min (qwen4) — that is a swap, not a hang.
   - If a task cannot be completed within these limits, say so and stop.
 prompt: |
-  (Slim chat session on local qwen3.8-27b — prompt floor kept minimal for fast
+  (Slim chat session on local Qwen4-35B-A3B — prompt floor kept minimal for fast
   TTFT. Answer the user's next message directly; keep tool use lean. Do not
   explore the filesystem or run diagnostics unprompted.)
 settings:
-  goose_provider: custom_qwen_ub3090
-  goose_model: qwen3.8-27b
+  goose_provider: custom_qwen4_ub3090
+  goose_model: qwen4-35b-a3b
   max_turns: 5
 extensions:
   - type: builtin

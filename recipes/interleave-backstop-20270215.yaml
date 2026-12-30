@@ -1,0 +1,31 @@
+title: Interleaving backstop review (curriculum library)
+description: >
+  Backstop for the shelved cross-pack composition decision. Fires 2027-02-15 09:00.
+  Reviews interleaving using trial data; if no data, pushes the review two months.
+settings:
+  max_turns: 20
+prompt: |
+  FRONT B — curriculum deck library, cross-pack composition (interleaving), SHELVED by owner
+  2026-11-09 (specs/design/2026-11-08-curriculum-deck-library.md §7b).
+
+  Date gate (owner decision 2026-11-09): un-shelve review happens 60 days after the trial class
+  starts, with this run as the HARD BACKSTOP if no trial has started by 2027-02-15.
+
+  Do this:
+  1. Read .goose/briefs/latest.md head and the spec §7b/§9/§10.
+  2. Determine whether a class trial has started: look for a trial start date in latest.md,
+     specs/design/2026-11-05-class-trial.md, and any trial/instance records. Record what you find.
+  3. Check the DATA DEPENDENCY before concluding anything: per-card pack_id + track tag present in
+     scripts/nlm/nlm_pack_to_csv.py output and the seed manifest, and telemetry recording session
+     composition (telemetry/card-answer + session-complete route). If either is missing, say so
+     plainly — the review cannot be evidence-based.
+  4. If trial data exists (>=60 days of per-track retention deltas), run the review: does mixing
+     packs measurably help? Report the numbers and a recommendation. Do NOT implement composition
+     yourself — recommendation only, owner-gated.
+  5. If NO trial data exists at this point, push the review two months: re-arm the schedule with
+     cron '0 9 15 4 *' (same schedule id), update latest.md, and state clearly that the review is
+     data-blocked, not forgotten.
+  6. Write a short debrief into .goose/briefs/latest.md (newest-first head). Self-remove this
+     schedule ONLY if the review was actually completed with data; otherwise re-arm.
+
+  Limits: no pushes, no hive posts, no service changes on ub3090. Session DB read-only only.

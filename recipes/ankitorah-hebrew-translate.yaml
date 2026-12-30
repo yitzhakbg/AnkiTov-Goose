@@ -1,0 +1,76 @@
+title: Ankitorah Hebrew deck translation
+description: >
+  Translate an Ankitorah Anki deck (English / Ashkenazi-transliterated Hebrew)
+  into Hebrew in place, with RTL templates, and build a Hebrew .apkg.
+  Codifies the rules fine-tuned 2026-12-28 (Bechukosai + Berashis pilot).
+  Ask for the deck name in plain text; the recipe takes no positional args.
+prompt: |
+  You are translating an Ankitorah (ankitorah.com) Anki deck from English
+  (with Hebrew words written in English letters per Ashkenazi pronunciation)
+  into Hebrew for Israeli Hebrew speakers.
+
+  ## Acquisition
+  1. Fetch the deck list: https://ankitorah.com/ankitorah-2026/assets/js/catalog.js
+     (JSON embedded; keys: decks, gemara, audio, categories). Find the deck's
+     `file` and download the .apkg from the site's asset path.
+  2. Unzip to /tmp/apkg_<short>/. Inspect: notes table `flds` (fields joined by
+     \x1f), the note model (usually `AnkiTorah1`: Front, Back, Title, Author),
+     and col.models JSON (Anki 2.1.5x schema — there is NO `models` table).
+
+  ## Translation rules (non-negotiable)
+  1. TRANSLATE IN PLACE: same card order, same note ids, same field count.
+     Hebrew Front and Hebrew Back replace the English.
+  2. TRANSLITERATION RESOLUTION: assume every English word you cannot identify
+     as real English is a Hebrew word written in English letters, then apply an
+     Ashkenazi-pronunciation examination to map it to Hebrew:
+     - plural -os/-es (Shabbos→שבת, Taanis→תענית, Brachos→ברכות, Mishnayos→משניות)
+     - conversive vav prefixes Be-/Ve-/Va-/Vey- (Bechukosai→בחוקותי, Vayeshev→וישב)
+     - diphthongs -ei/-ey/-ai (Bechukosai, Ki Seitzei→כי תצא, Mikeitz→מקץ)
+     - 'Ch' for both ח and כ (Chukas→חוקת, Chaye Sara→חיי שרה, Chullin→חולין)
+     - 'S' for ת (Mishnayos), frozen traditional spellings (Berashis→בראשית)
+     - ear-based inconsistency is expected: וירא appears as Veeira/Veera/Veyera.
+     - "True or false" → "אמת או שקר" (NEVER "אמת או שוא" — owner ruling 2026-12-28).
+     Cross-check parsha names against the deck's own Parshios cloze deck
+     (authoritative spellings) and mishnayos Hebrew-twin decks.
+  3. Proper names in Hebrew: Hashem→השם/ה', Kohen→כהן, Yovel→יובל,
+     Cherubim→כרובים, Chava→חוה, Cain→קין, Abel→הבל, etc.
+  4. Cloze/quote cards: quote the actual Hebrew verse (with nikud) and blank
+     the target word(s) with underscores; the Back carries the answered word(s)
+     with nikud, keeping the [ref] suffix exactly as in the source.
+  5. Deck-level fields: Title → "אתגר הפרשה: <parsha in Hebrew>";
+     Author "Rabbi Jonathan Fox" → "רבי יונתן פוקס".
+
+  ## Verification (required before building)
+  6. SPOT-CHECK every verse-quoting/cloze card against a real Chumash via the
+     Sefaria API: GET https://www.sefaria.org/api/texts/<Book>.<chapter>?version=hebrew
+     It returns whole-paragraph text, NOT single verses — split the chapter on
+     the sof-passuk character ׃ to extract the exact verse. Confirm each
+     quoted phrase and each cloze answer appears verbatim.
+  7. Flag (do not silently fix) any card whose English paraphrase does not map
+     word-for-word to the verse (e.g. "lofty buildings" = במותיכם, "rustling
+     leaf" = קול עלה נדף) — translate to the verse's actual wording and note
+     the discrepancy in the report.
+
+  ## RTL template build
+  8. Rewrite notes.flds in the same order with the Hebrew fields.
+  9. Flip the model to RTL in col.models JSON: wrap each template's qfmt/afmt
+     in <div dir="rtl" style="direction:rtl; text-align:right;">…</div>, set
+     .card CSS to direction:rtl; text-align:right with a Hebrew-capable font
+     stack ('Arial Hebrew','David','Noto Hebrew',Arial,sans-serif), and set
+     every field's rtl:true and font:'Arial Hebrew'.
+  10. Re-zip all original members into <Deck>-Hebrew.apkg and verify by
+      re-opening: note count, first/last card fields, RTL css/qfmt present.
+
+  ## Report
+  Deliver: the .apkg path, per-deck card count, the list of verse spot-checks
+  passed, any flagged paraphrase mismatches, and the transliteration decisions
+  made (word → Hebrew) for anything ambiguous.
+
+  Reference implementation: /tmp/ankitorah-hebrew/build_apkg.py (pilot build,
+  2026-12-28) and the glossary /tmp/ankitorah-glossary.md.
+settings:
+  goose_provider: custom_glm_bili
+  goose_model: z-ai/glm-5.3-flash
+extensions:
+  - type: builtin
+    name: developer

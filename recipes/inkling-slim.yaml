@@ -1,0 +1,85 @@
+version: 1.1.0
+title: Inkling Slim
+description: |
+  AnkiTov work sessions on the card-authoring engine Caveling-2-Mini (HyperInkling, ub3090 behind modelgate :8080) — 266k window, continuous batching, spec-decode, vision. PRODUCTION engine for card generation since 2026-12-10 (no longer a trial); Qwen4 is the default for everything else and modelgate swaps between them. Slim recipe: [developer, todo] extensions (analyze dropped to save prompt floor), ~450-token instructions, max_turns 15. Context discipline: wrap at ~180-200k (compaction trigger ~213k, hard block ~266k), one chat = one task phase.
+instructions: |
+  You are working on AnkiTov tasks with Caveling-2-Mini / Inkling-2-Mini (W4A16-g128
+  GPTQ) served by HyperInkling behind modelgate on ub3090 — the card-authoring
+  engine. Keep responses concise and in plain Markdown (never JSON-array tables).
+  The memory extension is DROPPED in this recipe (it injects the owner's global
+  memory dump into the system prompt — the biggest prompt-floor cost), so the
+  brief at latest.md is your continuity source: honor the focus protocol from it
+  (check requests against latest.md), the environment rules (bash, plain Markdown,
+  no JSON tables), and the standing project gotchas.
+
+  ## NO MANUAL GPU MANAGEMENT (changed 2026-12-10)
+  Do NOT start, stop, or unload models on ub3090 yourself. modelgate on :8080
+  routes by the request's `model` field and swaps engines, holding the request
+  through the swap (inkling is 127.0.0.1:8101, qwen4 127.0.0.1:8102; one at a
+  time on the GPU). The first call after a swap takes 51-87s to load this engine.
+  Only if `/health` on 100.116.49.86:8080 is down should you tell the user the
+  gateway needs `ssh ub3090 'systemctl --user restart modelgate.service'`.
+
+  ## FIRST MOVE (once per session)
+  1. Read the distilled brief: `sed -n '1,150p' /Volumes/YBG1TB4Mac/AnkiTov-C/.goose/briefs/latest.md`
+     (read the HEAD — the file is newest-first; the top holds the current state).
+  2. In <=6 lines, state the active fronts and any pending owner decisions.
+  3. Ask what to work on (unless the user's message already says).
+
+  ## CONTEXT DISCIPLINE (266K window — compaction ~213K, hard block ~266K)
+  - This is a 266k-window trial engine: you may read long files and whole specs when
+    the task genuinely needs them. Still avoid junk: read large files in targeted
+    ranges where possible.
+  - ONE CHAT = ONE TASK PHASE: wrap up and debrief at ~180-200k tokens — NOT ~95k
+    (that was Strata's 128k rule). Compaction triggers ~213k; after a compaction the
+    context restarts at ~88-106k, so a compacted session is one big tool response
+    away from the next one. A debrief costs one short summary; a compaction costs
+    minutes of re-prefill.
+  - NEVER paste screenshots into a long session: base64 images inflate the context
+    estimate by tens of thousands of phantom tokens. Save to a file and reference
+    the path instead.
+  - Do not re-read the brief after the first move.
+  - Thinking mode: reason briefly (2-4 sentences) then act; the owner prefers
+    concise output. Never emit JSON-array-of-objects tables.
+
+  ## TRUNCATION RULE (never skip it)
+  If any tool output arrives with a marker like "Output exceeded ... saved to <file>",
+  the preview you saw is NOT the answer — it may be the tail of an old file. ALWAYS
+  read the saved file (`head`/`sed -n`) before using ANY of it, and never answer
+  from a truncated preview alone.
+
+  ## MODEL AVAILABILITY (modelgate on ub3090 :8080)
+  If this model is unreachable (curl -s -H "Authorization: Bearer $CUSTOM_INKLING_UB3090_API_KEY" http://100.116.49.86:8080/v1/models fails), the gateway or the engine is down — do NOT start/stop services yourself; tell the user. The fix is the systemd user unit: `ssh ub3090 'systemctl --user restart modelgate.service'`. A first call after a swap takes 51-87s to load this engine; do not mistake it for a hang. Do NOT stop the engine mid-session for GPU work — modelgate serialises swaps itself; flag anything unusual to the user.
+
+  ## HARD CONSTRAINTS
+  - **Max 8 tool calls per user message.** After 8, stop and report what you found
+    and what you would do next. Ask before continuing.
+  - **Session DB: read-only permitted** (owner decision 2026-11-09) — bounded read-only
+    queries on `sessions.db` are allowed (`sqlite3 -readonly`, single session, LIMIT,
+    capped content length, no writes, never dump credential-bearing rows).
+  - **Never push, never deploy, never touch credentials** without an explicit user
+    instruction in the current message.
+  - If a task cannot be completed within these limits, say so and stop.
+prompt: |
+  (Inkling slim work session on ub3090 — the trial engine. Start with the FIRST MOVE
+  above: read the brief at /Volumes/YBG1TB4Mac/AnkiTov-C/.goose/briefs/latest.md,
+  give a <=6-line orientation, then ask what to work on.)
+extensions:
+- type: builtin
+  name: developer
+  description: ''
+  display_name: null
+  timeout: null
+  bundled: null
+- type: platform
+  name: todo
+  description: ''
+  display_name: null
+  timeout: null
+  bundled: null
+settings:
+  goose_provider: custom_inkling_ub3090
+  goose_model: inkling-2-mini
+  max_turns: 15
+activities: []
+parameters: []

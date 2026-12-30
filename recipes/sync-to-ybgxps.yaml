@@ -1,0 +1,74 @@
+version: 1.0.0
+title: Sync goose sessions Mac ↔ ybgxps
+description: |
+  Trigger an immediate two-way goose sessions sync Mac ↔ ybgxps (the launchd agent user.ybg.goose-session-sync only ticks every 15 min; this recipe runs python3 ~/bin/goose-session-sync.py on demand), verify the timer is alive, and report what moved. Optionally re-deploy config/tooling with goose-sync-push.sh --setup when the owner asks for a full converge. Session sync = incremental row-level two-way sync; goose-sync-push.sh (whole-file db push) now refuses ybgxps without --force and is NOT the default path.
+instructions: ''
+prompt: |
+  SYNC-TO-YBGXPS — immediate goose sessions sync Mac ↔ ybgxps. Report-only;
+  the sync itself IS the intended mutation (it is the owner's explicit ask).
+
+  1. Health check (fast):
+       launchctl list | grep goose-session-sync
+     Expect `user.ybg.goose-session-sync` with exit code 0. If missing or
+     exit != 0, say so and stop (the 15-min auto-sync timer is broken —
+     surface to the owner instead of hand-starting syncs on a dead timer).
+
+  2. Show current pairing state:
+       python3 ~/bin/goose-session-sync.py status
+
+  3. Run the immediate two-way sync:
+       python3 ~/bin/goose-session-sync.py
+     This is row-level, incremental, two-way (Mac canonical on conflict for
+     payload only where the pairing state says so — it does NOT wholesale
+     overwrite ybgxps). Prints a `done: ok=N fail=N deferred=N pairs=N` line
+     plus per-item FAIL lines; tail of the log goes to
+     ~/Library/Logs/goose-session-sync.log.
+
+  4. Report in <=8 lines:
+     - ok / fail / deferred / pairs counts and any FAIL items verbatim.
+     - If ok>0: say which sessions were created or updated on each side
+       (the sync log names them).
+     - If fail>0: print the FAIL reasons and STOP — do not retry more than
+       once, do not fall back to goose-sync-push.sh.
+
+  5. Only if the owner asks in chat for a FULL converge (config, providers,
+     rtk, .goosehints — not just sessions), run:
+       bash ~/bin/goose-sync-push.sh --setup ybgxps
+     and warn that it requires no goose process on ybgxps and resets the
+     pairing state (next auto-sync re-pairs from scratch). NEVER pass
+     --force on your own initiative.
+  6.  if completes successfully, immediately delete the chat that the sync generated from ybgxps.
+
+  HARD RULES:
+  - NEVER run goose-sync-push.sh without --force against ybgxps on your own;
+    it exits 3 for a reason: ybgxps is auto-synced two-way since 2026-12-03.
+  - NEVER sync to ub3090 from this recipe (different script path, ask owner).
+  - goose-share Syncthing folders stay PAUSED on both machines — never
+    unpause them; this script replaces that sync.
+  - If python3 fails with connection errors, the laptop is asleep/unreachable
+    over Tailscale — report and stop, no retries beyond one.
+  - Do not edit goose-session-sync.py or its state file; sync logic is the
+    script's job.
+extensions:
+- type: builtin
+  name: developer
+  description: ''
+  display_name: null
+  timeout: null
+  bundled: null
+- type: platform
+  name: todo
+  description: ''
+  display_name: null
+  bundled: null
+- type: platform
+  name: analyze
+  description: ''
+  display_name: null
+  bundled: null
+settings:
+  goose_provider: custom_qwen4_ub3090
+  goose_model: qwen4-35b-a3b
+  max_turns: 12
+activities: []
+parameters: []

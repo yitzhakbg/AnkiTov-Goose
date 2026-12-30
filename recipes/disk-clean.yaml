@@ -1,0 +1,63 @@
+version: "1.0.0"
+title: "Disk-clean (macOS, report-only by default)"
+description: >
+  Diagnose and reclaim space on the internal Data volume — safely and
+  repeatably. Measures free space on /System/Volumes/Data (NOT the sealed
+  read-only `/`, which always looks ~98% full and misleads), scans with
+  `du -x` so it never hangs descending into the external 1 TB drive via the
+  /Volumes firmlink, and reports everything classified as SAFE (regenerable
+  caches + stale /private/tmp Rust *-target dirs), REVIEW (user data,
+  toolchains, and ambiguous dirs like gbrain-* / ankitov-* / sessions.db.* —
+  never auto-deleted) or SUDO (ArqAgent cache). Wraps scripts/disk-clean.sh.
+  Run on demand or monthly. Companion to tool-drift-weekly.
+settings:
+  goose_provider: custom_glm
+  goose_model: z-ai/glm-5.3-flash
+  max_turns: 15
+extensions:
+  - type: builtin
+    name: developer
+  - type: platform
+    name: todo
+prompt: |
+  DISK-CLEAN — reclaim space on the macOS internal Data volume. Report-only
+  unless the owner explicitly asks to apply.
+
+  1. Run the report:
+       bash /Volumes/YBG1TB4Mac/AnkiTov-C/scripts/disk-clean.sh --report
+     This prints: free space on /System/Volumes/Data, top-level consumers,
+     /private/tmp top 20, SAFE / REVIEW / SUDO lists.
+
+  2. Summarize in <=12 lines:
+     - Data volume free space now (the `df` line).
+     - Top 3 consumers under /System/Volumes/Data and under /private/tmp.
+     - Total size of the SAFE list (what --apply would reclaim).
+     - Any REVIEW item that is large AND obviously stale (e.g. a *-target
+       dir that is NOT in the SAFE list, an old sessions.db.* backup).
+     - The exact SUDO commands, verbatim, for the owner to run.
+
+  3. Then STOP and ask the owner. Offer, clearly separated:
+       (a) apply SAFE-only reclaim  -> bash .../disk-clean.sh --apply
+       (b) per-item removal of REVIEW / ambiguous /tmp dirs — list each with
+           its size and ask yes/no. Never assume a gbrain-*, ankitov-*,
+           sessions.db.*, *-venv, or the stray "goose " dir is dead.
+
+  4. Only after an explicit yes, run --apply (add --yes for non-interactive).
+     For any REVIEW item the owner approved, remove it yourself ONLY if it
+     was individually approved by name; otherwise leave it.
+
+  5. Finish with before/after free space and the total freed.
+
+  HARD RULES (never violate):
+  - NEVER delete user data: Anki2 decks, Mail, WhatsApp, Downloads,
+    Documents, Photos, Keychains, or anything under ~/Library you cannot
+    prove is a cache. Report only.
+  - NEVER delete anything under /System/Volumes/Data/Volumes — that firmlink
+    leads to the external drive.
+  - NEVER invent a directory's purpose. If unsure (gbrain-*, ankitov-*,
+    sessions.db.*), it is REVIEW: report and ask.
+  - NEVER run `sudo rm` yourself. Print the exact command for the owner.
+  - Always use `du -x` (one filesystem) and measure free space on
+    /System/Volumes/Data, never `/`.
+  - If the script fails, retry ONCE; if it fails again, report the error and
+    stop — do not hand-roll rmdir loops.
