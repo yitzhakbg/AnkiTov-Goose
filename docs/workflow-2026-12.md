@@ -223,3 +223,36 @@ unchanged; the Decisions client is for student-answer grading, not card QA.
 | Decisions trial record | `AnkiTov-C specs/qa/decisions-api-trial.md` |
 | Spend report | `~/bin/google-spend-report.py`, `~/.config/google-spend-report/conf` |
 | Computer-use runbook | `AnkiTov-C docs-repository/internal-runbooks/computer-use-tooling.md` |
+
+## 7. Delta 2026-12-21 → 2026-12-30 (environment refresh)
+
+- **Model serving**: `modelgate` on ub3090 (`100.116.49.86:8080`, Tailscale-only) is the default
+  model gateway — reads the request's `model` field and auto-swaps `qwen4-35b-a3b` (127.0.0.1:8102,
+  default resident) ↔ `inkling-2-mini` (127.0.0.1:8101), serialising swaps and reverting to the
+  default after 1200 s idle. Strata (Qwen3.8-Flash-Next) retired 2026-12-10; qwen3.8-27b vLLM
+  compose stack fully deleted 2026-12-13. Never hand-stop engines — modelgate owns the GPU.
+- **Headroom proxies**: `:8787` OpenRouter · `:8789` Google AI Studio (`--backend anthropic`
+  required) · `:8791` OpenCode Go (hive lanes + `scripts/qa/llm_review.py`) · `:8790` bili
+  fallback. `HEADROOM_OUTPUT_SHAPER=0` everywhere (breaks goose streaming).
+- **Google lane discipline**: `context_limit` 131072 on all `custom_google_direct.json` models
+  (Dec 22 burn fix — compaction at ~105k). Gotcha: Desktop provider re-save can clobber
+  `context_limit` back to 32768 — recheck after any configure/settings-save.
+- **hive-llm-bounce daemon**: LaunchAgent `user.ybg.hive-llm-bounce` (120 s tick,
+  `hive/scripts/hive-llm-bounce.sh`) detects Claude 5h-quota rate limits in lane logs and swaps
+  the hive route down the chain (claude* → opencode-go → openrouter → google-neon), respawning
+  affected lanes, then auto-reverts on quota reset.
+- **Drift-gate CI self-healing** (T-314): push trigger + daily cron 45 10 * * *, gitleaks pinned
+  on the runner, mirror push via `MIRROR_TOKEN` secret; heals mirror drift (rsync no-delete +
+  tracked-file prune) then re-verifies parity. Mac watchdog is a dead-man backstop only.
+- **Trial supervisor hardened** (T-324): dedicated `ankitov-trials` system user + sandbox unit;
+  T-325 (network-namespace isolation) closed won't-do. Source of truth:
+  `AnkiTov-C deploy/hetzner/trials/`.
+- **Late-Dec integrations**: Facebook page posting pipeline (system-user token in Keychain
+  `Facebook_AnkiTov_Page_Token`, `AnkiTov-C scripts/social/fb.py`); Discord server provisioned
+  via bot API (invite discord.gg/R9yGqBRQhG); GCP ops service account (`ankitov-ops@…`,
+  project 1009833309964) + OAuth web client for Google login (T-345); Israel trademark filing =
+  class 42 only (owner ruling); **hive lane key rotation 2026-12-30 — all previously stored lane
+  pubkeys are stale**, harvest fresh from `hive/.run/logs/<lane>.log` `pubkey=` lines.
+- **Memory**: gbrain is the shared brain (MCP + CLI); goose global memory trimmed to keeper
+  categories with the rest migrated to gbrain entities (`goose-mem/<category>`); context-mode
+  2.2.20 wired as MCP extension.
